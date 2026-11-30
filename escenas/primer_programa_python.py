@@ -1,4 +1,4 @@
-# Video educativo animado: Primer programa y variables (Python, Encuentro 4)
+# Video educativo animado: Primer programa y variables (Python)
 # Fuente estricta: entradas/clase-04-primer-programa-y-variables.md
 # Render: manim -r 854,480 --fps 30 primer_programa_python.py PrimerProgramaPython
 from manim import (
@@ -30,9 +30,13 @@ ACCENT = YELLOW
 CODE = "Consolas"
 
 
-def code_block(lines, width=None):
-    """Monospace code block with dark panel, left-aligned."""
-    items = [Text(line, font=CODE, font_size=21) if line.strip() else None
+def code_block(lines, width=None, font_size=21):
+    """Monospace code block with dark panel, left-aligned.
+
+    Never pass empty-string lines to Text: blank lines are skipped but
+    counted for panel height.
+    """
+    items = [Text(line, font=CODE, font_size=font_size) if line.strip() else None
              for line in lines]
     placed = VGroup()
     prev = None
@@ -46,7 +50,7 @@ def code_block(lines, width=None):
     txt = placed
     txt.move_to(ORIGIN)
     w = width if width else max(t.width for t in txt) + 0.6
-    h = len(lines) * 0.34 + 0.5
+    h = len(lines) * (0.34 * font_size / 21) + 0.5
     panel = RoundedRectangle(corner_radius=0.08, width=w, height=h,
                              fill_color="#1e1e2e", fill_opacity=0.95,
                              stroke_color=GREY_B, stroke_width=1)
@@ -85,10 +89,22 @@ class PrimerProgramaPython(Scene):
         return r
 
     def construct(self):
+        # ---------- 0. Carta de apertura (silenciosa, sin narración) ----------
+        l1 = Text("Este video es una síntesis del tema.",
+                  weight=BOLD, font_size=30, color=WHITE)
+        l2 = Text("De ninguna manera reemplaza el material didáctico",
+                  font_size=24, color=GREY_A)
+        l3 = Text("ni las clases guiadas por el docente.",
+                  font_size=24, color=GREY_A)
+        card = VGroup(l1, l2, l3).arrange(DOWN, buff=0.4).move_to(ORIGIN)
+        self.play(FadeIn(card, shift=UP * 0.2))
+        self.wait(4.5)
+        self.play(FadeOut(card))
+
         # ---------- 1. Intro ----------
         self.mark_time("S1")
         self.title_card("Primer programa y variables",
-                        "Python · Unidad 1 · Encuentro 4 · sin requisitos previos")
+                        "Python · Unidad 1 · sin requisitos previos")
         goals = VGroup(
             Text("Escribir y ejecutar tu primer programa", font_size=23),
             Text("Variables: int · float · str · bool", font_size=23),
@@ -96,7 +112,7 @@ class PrimerProgramaPython(Scene):
         ).arrange(DOWN, buff=0.35).move_to(ORIGIN)
         self.play(LaggedStart(*[FadeIn(g, shift=RIGHT * 0.3) for g in goals],
                               lag_ratio=0.25))
-        self.wait(12.0)
+        self.wait(11.5)
         self.play(FadeOut(goals))
 
         # ---------- 2. print() y comentarios ----------
@@ -112,7 +128,7 @@ class PrimerProgramaPython(Scene):
             out, LEFT, buff=0.3)
         self.play(FadeIn(out, shift=UP * 0.2), FadeIn(out_lbl))
         rule = self.synth_rule("# inicia un comentario: Python lo ignora")
-        self.wait(12.1)
+        self.wait(13.7)
         self.play(FadeOut(h), FadeOut(VGroup(cb, out, out_lbl, rule)))
 
         # ---------- 3. Variables y tipos ----------
@@ -125,7 +141,7 @@ class PrimerProgramaPython(Scene):
         self.play(Create(cb), run_time=1.5)
         rule = self.synth_rule(
             "nombres en inglés · snake_case · sin tildes ni eñes")
-        self.wait(19.8)
+        self.wait(22.5)
         self.play(FadeOut(h), FadeOut(VGroup(cb, rule)))
 
         # ---------- 4. Operadores ----------
@@ -153,7 +169,7 @@ class PrimerProgramaPython(Scene):
                               lag_ratio=0.12))
         rule = self.synth_rule(
             "orden matemático: * y / antes que + y - · paréntesis para asegurar")
-        self.wait(24.0)
+        self.wait(26.5)
         self.play(FadeOut(h), FadeOut(rows), FadeOut(rule))
 
         # ---------- 5. Práctica guiada edad.py ----------
@@ -161,11 +177,13 @@ class PrimerProgramaPython(Scene):
         h = self.section_header("Práctica guiada: edad.py")
         cb = code_block(['name = "Luis"',
                          'age = 17',
-                         'days_per_year = 365',
+                         'days_per_year = 365   hours_per_day = 24',
+                         'minutes_per_hour = 60',
                          ' ',
                          'total_days = age * days_per_year',
                          'total_hours = total_days * hours_per_day',
-                         'total_minutes = total_hours * minutes_per_hour'])
+                         'total_minutes = total_hours * minutes_per_hour'],
+                        font_size=19)
         cb.move_to(UP * 1.05).scale(0.8)
         self.play(Create(cb), run_time=1.8)
         out = code_block(['Dias vividos (aprox):',
@@ -173,43 +191,42 @@ class PrimerProgramaPython(Scene):
                           'Horas vividas (aprox):',
                           '148920',
                           'Minutos vividos (aprox):',
-                          '8935200'])
+                          '8935200'], font_size=19)
         out.move_to(DOWN * 1.45).scale(0.6)
         self.play(FadeIn(out, shift=UP * 0.2))
         rule = self.synth_rule(
             "desafío: tus datos + weeks_per_year = 52 → total_weeks")
-        self.wait(30.8)
+        self.wait(40.5)
         self.play(FadeOut(h), FadeOut(VGroup(cb, out, rule)))
 
-        # ---------- 6. Ejercicio y errores comunes ----------
+        # ---------- 6. Errores comunes ----------
         self.mark_time("S6")
-        h = self.section_header("Ejercicio: rectangulo.py  ·  errores comunes")
-        task = Text("calcular área y perímetro · largo 12.5 · ancho 8.3",
-                    font_size=21, color=WHITE).to_edge(UP, buff=0.95)
-        self.play(FadeIn(task))
+        h = self.section_header("Errores comunes")
         err = code_block(['print "hola"     # SyntaxError',
                           'print("hola")    # OK: con paréntesis',
                           'age = 17  ...  print(edad)  # NameError',
                           '7 / 2   -> 3.5        # división real',
                           '7 // 2  -> 3          # división entera'])
+        err.move_to(UP * 0.4)
         self.play(Create(err), run_time=1.5)
         rule = self.synth_rule(
             "usar siempre el nombre exacto · identificadores en inglés")
-        self.wait(21.8)
-        self.play(FadeOut(h), FadeOut(VGroup(task, err, rule)))
+        self.wait(17.8)
+        self.play(FadeOut(h), FadeOut(VGroup(err, rule)))
 
         # ---------- 7. Síntesis ----------
         self.mark_time("S7")
         lines = VGroup(
             Text("Python ejecuta de arriba a abajo", font_size=25, color=WHITE),
             Text("variables: nombre + tipo", font_size=25, color=ACCENT),
-            Text("/ siempre da float · // trunca", font_size=25, color=ORANGE),
+            Text("/ siempre da float · // trunca", font_size=25,
+                 color=ORANGE),
             Text("los comentarios explican, no ejecutan", font_size=25,
                  color=GREY_A),
-            Text("Encuentro 5: input() y f-strings", font_size=25,
+            Text("próximo tema: input() y f-strings", font_size=25,
                  color=GREEN),
         ).arrange(DOWN, buff=0.3).move_to(ORIGIN)
         self.play(LaggedStart(*[Write(t2) for t2 in lines], lag_ratio=0.25))
-        self.wait(14.8)
+        self.wait(21.3)
         self.play(FadeOut(lines))
         self.wait(0.5)
