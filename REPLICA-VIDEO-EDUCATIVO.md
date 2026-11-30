@@ -1,0 +1,158 @@
+# Receta: Video educativo animado (Manim + archify + narración)
+
+Guía para replicar el flujo completo en este proyecto: video animado con Manim,
+narración en español y diagrama interactivo archify. El tema puede ser libre
+o derivar de un documento aportado en `entradas/`.
+
+> **Convención de este proyecto:** TODOS los artefactos generados (video,
+> narraciones, spec archify, HTML archify) van a la **única carpeta de salida
+> `salidas/`**. Las escenas de Manim viven en `escenas/`.
+
+## Estructura de `salidas/` por tema
+
+```
+salidas/<tema>/
+├── scene.py                     # copia de trabajo de la scene (opcional; la fuente vive en escenas/)
+├── video_<tema>.mp4             # video sin audio
+├── audio/
+│   ├── s1..sN.mp3               # narraciones por sección
+│   └── narracion.wav            # pista mezclada
+├── video_<tema>_con_audio.mp4   # ENTREGABLE 1 final
+├── <tema>.workflow.json         # spec archify
+└── <tema>.html                  # ENTREGABLE 2 final (export WebM desde el visor)
+```
+
+## Parámetros acordados
+
+- **Resolución:** 480p30 (854×480) por defecto, salvo indicación explícita.
+- **Duración:** la que necesite el contenido; presentar el tiempo estimado ANTES de generar.
+- **Plan primero:** guion por escenas con duraciones estimadas, esperar conformidad antes de ejecutar.
+- **Orden de entregables:** 1) video Manim, 2) artefacto archify.
+- **Idioma:** contenido y narración en español; la UI del visor archify queda en inglés (solo soporta `en`/`zh-CN`).
+
+## Paso 1 — Presentar el plan (antes de ejecutar)
+
+Tabla de escenas con contenido y duración estimada, tiempo total del video,
+tiempo estimado de trabajo, y los dos entregables. Esperar conformidad.
+
+Si el tema viene de un documento aportado, extraer primero el contenido y
+basar el guion estrictamente en él; no extrapolar.
+
+## Paso 2 — Scene de Manim
+
+1. Verificar entorno: `python --version`, `pip show manim`, `ffmpeg -version`.
+2. Escribir la scene en `escenas/<tema>.py`, UNA clase `Scene` con todas las
+   secciones separadas por `# ---------- N. Título ----------`. Usar
+   `escenas/ejemplo_568b.py` como referencia de estructura.
+3. Estructura por sección: encabezado amarillo arriba → contenido central →
+   síntesis/regla abajo → `self.wait` → `FadeOut` de todo.
+4. Layouts que NO fallan: filas verticales (swatch + etiqueta a la derecha);
+   evitar textos debajo de elementos angostos en fila (se solapan).
+5. Render 480p30:
+
+   ```bash
+   cd escenas && manim -r 854,480 --fps 30 <tema>.py <Clase>
+   ```
+
+6. **Verificación visual obligatoria:** extraer fotogramas y mirarlos:
+
+   ```bash
+   ffmpeg -y -ss <t> -i Video.mp4 -frames:v 1 frame_<t>.png
+   ```
+
+   Corregir solapamientos y re-renderizar hasta que todas las secciones estén limpias.
+
+### Gotchas de Manim 0.22
+
+- `GrowFromLeft` no existe → usar `GrowFromEdge(m, LEFT)`.
+- `Text(..., alignment="LEFT")` no existe → omitir el parámetro.
+- Los textos `Text` con `font_size` chicos bajo elementos angostos se pisan entre sí.
+
+## Paso 3 — Narración con edge-tts
+
+1. Medir los tiempos EXACTOS de cada sección con un dry-run instrumentado:
+   insertar `self.mark_time("S<n>")` al inicio de cada sección (leer
+   `self.renderer.time` e imprimir a stderr) y correr:
+
+   ```bash
+   manim --dry_run -r 854,480 --fps 30 scene_timing.py <Clase> 2>&1 | grep MARK
+   ```
+
+2. Ventana disponible de cada sección = inicio de la siguiente − inicio propio.
+3. Generar las locuciones en `salidas/<tema>/audio/`:
+
+   ```bash
+   edge-tts --voice es-AR-ElenaNeural --rate=-4% --text "..." --write-media sN.mp3
+   ```
+
+   - Voces rioplatenses: `es-AR-ElenaNeural` (mujer), `es-AR-TomasNeural` (hombre).
+   - `--rate=+N%` para acelerar cuando el texto no entra; medir con
+     `ffprobe -v error -show_entries format=duration -of csv=p=0 sN.mp3`.
+   - Preferir acortar el texto antes que acelerar demasiado; tolerancia
+     práctica: ~0.5 s de desborde desplazando el inicio de la siguiente sección.
+
+4. Mezclar sobre silencio de la duración exacta del video:
+
+   ```bash
+   ffmpeg -f lavfi -i anullsrc=r=24000:cl=mono -t <dur> \
+     -i s1.mp3 ... -i sN.mp3 \
+     -filter_complex "[1]adelay=300|300[a1]; ... ;[0][a1]...[aN]amix=inputs=N+1:normalize=0,volume=1.6[aout]" \
+     -map "[aout]" -t <dur> -c:a pcm_s16le narracion.wav
+   ```
+
+   (adelay en milisegundos; el silencio base fija la duración; NO usar
+   `-map 0 -map [aout]` con salida .wav: el muxer WAV no acepta dos streams de audio.)
+
+5. Mux sin re-codificar el video:
+
+   ```bash
+   ffmpeg -i Video.mp4 -i narracion.wav -c:v copy -c:a aac -b:a 128k -shortest video_<tema>_con_audio.mp4
+   ```
+
+6. Verificar: `volumedetect` (pico ≤ 0 dB) y duración del archivo final.
+
+## Paso 4 — Diagrama explorable con archify
+
+Skill: `C:\Users\USER\.pi\agent\skills\archify\SKILL.md`.
+
+1. Elegir tipo: `architecture` / `workflow` / `sequence` / `dataflow` / `lifecycle`.
+2. Leer solo el schema del tipo + `schemas/common.schema.json` + UN ejemplo.
+3. Escribir el candidato en `salidas/<tema>/<tema>.workflow.json`
+   (`schema_version: 2` para workflows nuevos, `meta.quality_profile: "showcase"`,
+   `meta.output` apuntando al HTML en `salidas/<tema>/`, máximo 12 nodos).
+4. Validar y corregir en bucle hasta 9/9 checks:
+
+   ```bash
+   node bin/archify.mjs validate workflow <tema>.workflow.json --quality showcase --json
+   ```
+
+   Errores típicos:
+   - `node-overlap`: dos nodos en el mismo carril/columna → mover uno de carril.
+   - Label más ancho que el nodo → acortar label o subir `width`.
+   - `desktop-readability` (fuente proyectada < 6 px) → compactar carriles o
+     etiquetas; NO forzar `meta.viewBox` chico (genera solapamientos).
+   - `overflowY` en el visual-check → reducir carriles (filas) hasta que
+     `scrollHeight <= innerHeight` en 1440×900, 1600×1000, 1920×1080, 2048×1320.
+5. Entregar (congela la spec, reporta SHA-256):
+
+   ```bash
+   node bin/archify.mjs deliver workflow <tema>.workflow.json <tema>.html --quality showcase --json
+   ```
+
+6. Evidencia de navegador:
+
+   ```bash
+   node bin/archify.mjs visual-check <tema>.html --json
+   ```
+
+   `overall: true` en los 4 viewports + revisión perceptual del PNG generado.
+7. El "video" archify es la exportación **WebM** del visor (botón Export), o su
+   modo presentación. El HTML también trae pan/zoom, búsqueda, foco y trazado de rutas.
+
+## Notas transversales
+
+- Fidelidad estricta a la fuente (`entradas/`); si el material no existe,
+  declararlo y acordar con el usuario (documento o conocimiento público).
+- Un tema = una carpeta bajo `salidas/`; nunca mezclar destinos.
+- La revisión visual de fotogramas/screenshots es obligatoria: los renders
+  "exitosos" pueden tener solapamientos invisibles para el renderizador.
