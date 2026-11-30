@@ -11,16 +11,27 @@ o derivar de un documento aportado en `entradas/`.
 ## Estructura de `salidas/` por tema
 
 ```
-salidas/<tema>/
-├── scene.py                     # copia de trabajo de la scene (opcional; la fuente vive en escenas/)
-├── video_<tema>.mp4             # video sin audio
-├── audio/
-│   ├── s1..sN.mp3               # narraciones por sección
-│   └── narracion.wav            # pista mezclada
-├── video_<tema>_con_audio.mp4   # ENTREGABLE 1 final
-├── <tema>.workflow.json         # spec archify
-└── <tema>.html                  # ENTREGABLE 2 final (export WebM desde el visor)
+salidas/YYYYMMDD-HHMM-<tema>/         # prefijo timestamp SOLO en el nombre de la carpeta
+├── video_<tema>.mp4                  # ENTREGABLE 1 final (siempre con audio)
+├── guion_narracion.md                # guion de la locución (términos reales)
+├── <tema>.<tipo>.json                # spec archify (workflow, dataflow, etc.)
+└── <tema>.html                       # ENTREGABLE 2 final (modo dark; export WebM desde el visor)
 ```
+
+Reglas vigentes (ver ESPECIFICACIONES-PRODUCTO.md):
+
+- **Carta de apertura obligatoria:** antes de cualquier narración, una carta
+  solo de texto indica que el video es una síntesis del tema y que no
+  reemplaza el material didáctico ni las clases guiadas por el docente.
+- **Pronunciación:** aplicar `references/pronunciacion.md` al texto TTS
+  (edge-tts no soporta SSML de fonemas; la sustitución es determinista).
+- **Subagentes:** delegar escenas, archify y verificaciones a subagentes para
+  preservar el contexto principal.
+- Repo remoto: `https://github.com/joriza/presentaciones-educativas-py.git`.
+
+Al cerrar la entrega eliminar los temporales: fotogramas de verificación,
+audios parciales y pista mezclada, reportes visual-check, media de Manim
+(`salidas/.manim_media`). `salidas/` va en `.gitignore`.
 
 ## Parámetros acordados
 

@@ -6,10 +6,19 @@ Proyecto para generar **videos educativos animados** sobre un tema dado
 1. **Video Manim** (480p30 por defecto) con narración en español (edge-tts).
 2. **Diagrama explorable archify** (HTML con export a WebM).
 
+Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
+**[ESPECIFICACIONES-PRODUCTO.md](ESPECIFICACIONES-PRODUCTO.md)**.
+
 ## Convenciones
 
-- **Única carpeta de salida:** `salidas/` — TODO artefacto generado va ahí
-  (video, narraciones, spec archify y HTML archify). Sin destinos mezclados.
+- **Única carpeta de salida:** `salidas/` (en `.gitignore`) — TODO artefacto
+  generado va ahí, en **una subcarpeta por generación** (aunque el tema se
+  repita). Solo se conservan los archivos estrictamente necesarios; los
+  temporales se eliminan al cerrar la entrega.
+- **Todo video lleva audio** (voz por defecto `es-AR-TomasNeural`); el final
+  se llama `video_<tema>.mp4`.
+- **archify siempre modo dark**, tipo de documento según el contenido,
+  interactivo cuando se pueda.
 - `entradas/` — material fuente aportado (PDF, apuntes). El guion se basa
   estrictamente en este material; si no hay documento, se acuerda con el
   usuario si se usa conocimiento público del dominio.
