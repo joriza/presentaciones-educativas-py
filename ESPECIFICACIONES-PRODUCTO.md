@@ -82,7 +82,7 @@ edge-tts no acepta SSML con fonemas: la vía determinista es un **glosario de
 pronunciación** (`references/pronunciacion.md`) cuyas sustituciones se aplican
 sobre el texto del guion antes de generar el audio. Glosario inicial:
 
-- `python` → se escribe **paiton** en el texto TTS
+- `python` → se escribe **páiton** en el texto TTS (la tilde fuerza la acentuación grave en la "a")
 - `OSI` → se pronuncia como palabra: **osi** (no letra por letra)
 - `TCP/IP` → letra por letra, sin la barra: **te ce pe I P** → escribir
   "te-ce-pe I P"
