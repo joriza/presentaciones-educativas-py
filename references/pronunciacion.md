@@ -9,7 +9,7 @@ término real. La sustitución se aplica por script antes de generar el audio.
 
 | Término real | Texto TTS | Ejemplo |
 | --- | --- | --- |
-| python | páyton | "vamos a empezar con páyton" |
+| python | paiton | "vamos a empezar con paiton" |
 | OSI | osi (palabra, no O-S-I) | "las siete capas del modelo osi" |
 | TCP/IP | te-ce-pe I P (letra por letra, sin la barra) | "la pila te-ce-pe I P" |
 | case | queis | "el switch es un caso de uso… queis" |
