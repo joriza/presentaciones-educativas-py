@@ -73,11 +73,20 @@ basar el guion estrictamente en él; no extrapolar.
 
    Corregir solapamientos y re-renderizar hasta que todas las secciones estén limpias.
 
-### Gotchas de Manim 0.22
+### Gotchas de Manim 0.22 (validados)
 
 - `GrowFromLeft` no existe → usar `GrowFromEdge(m, LEFT)`.
 - `Text(..., alignment="LEFT")` no existe → omitir el parámetro.
 - Los textos `Text` con `font_size` chicos bajo elementos angostos se pisan entre sí.
+- `Text("")` o `Text(" ")` (línea vacía) es degenerate (0×0) y **rompe
+  `VGroup.arrange`**: las líneas siguientes quedan superpuestas. Para bloques
+  de código alineados a la izquierda, posicionar con
+  `next_to(prev, DOWN, buff=..., aligned_edge=LEFT)` en bucle.
+- Desvanecer TODOS los mobjects temporales (dots, paquetes) en el FadeOut de
+  cierre de cada sección, o quedan flotando en las siguientes.
+- Para cada generación, generar primero el TTS y fijar los `self.wait` con
+  esas duraciones (ventana = locución + ~1.5 s); tras el primer render,
+  verificar los MARK y ajustar los waits una vez si algo desborda.
 
 ## Paso 3 — Narración con edge-tts
 
@@ -97,6 +106,15 @@ basar el guion estrictamente en él; no extrapolar.
    ```
 
    - Voces rioplatenses: `es-AR-ElenaNeural` (mujer), `es-AR-TomasNeural` (hombre).
+   - **Glosario obligatorio**: aplicar las sustituciones de
+     `references/pronunciacion.md` al texto enviado a edge-tts (el guion
+     conserva los términos reales). Python se dice **“pá-i-ton”** (silabeo con
+     tilde: sin ella o sin silabeo, el motor lo pronuncia agudo).
+   - **Evidencia obligatoria**: imprimir los primeros 200 caracteres del texto
+     TTS de cada sección para probar que las sustituciones llegaron al motor.
+   - **Parciales conservados**: dejar `audio/sN.mp3` junto al video final para
+     que el usuario pueda evaluar la pronunciación por sección (excepción a la
+     limpieza; sí eliminar `audio/narracion.wav`, fotogramas y visual-check).
    - `--rate=+N%` para acelerar cuando el texto no entra; medir con
      `ffprobe -v error -show_entries format=duration -of csv=p=0 sN.mp3`.
    - Preferir acortar el texto antes que acelerar demasiado; tolerancia
@@ -167,3 +185,20 @@ Skill: `C:\Users\USER\.pi\agent\skills\archify\SKILL.md`.
 - Un tema = una carpeta bajo `salidas/`; nunca mezclar destinos.
 - La revisión visual de fotogramas/screenshots es obligatoria: los renders
   "exitosos" pueden tener solapamientos invisibles para el renderizador.
+
+## Gotchas de archify (validados)
+
+- El desborde vertical (overflowY) lo decide el **aspect ratio del viewBox**:
+  alto renderizado ≈ 1440 / viewBox_width × viewBox_height debe quedar ≤ ~870.
+  Un viewBox angosto se escala demasiado de alto; ensancharlo y compactar
+  contenido (2 tarjetas, filas contiguas) antes que recortar información.
+- Workflow v2: NO fijar `route`/`fromSide`/`toSide` explícitos (drop,
+  up-channel, return-left, etc. fallan con readable-v2): dejar que el solver
+  auto resuelva y eliminar cruces ajustando la topología (p. ej. errores que
+  retornan al nodo "run" en vez de al inicio).
+- Mínimo 24 px de separación entre componentes conectados; el width de cada
+  nodo debe ser ≥ al ancho de su label; el viewBox debe contener todo el
+  layout (el validador informa el mínimo exacto).
+- Enlaces diagonales que se cruzan (malla total) → usar malla parcial.
+- En architecture, las etiquetas de conexión usan `labelAt` absoluto: dejar
+  margen respecto de los nodos.
