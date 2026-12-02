@@ -26,6 +26,11 @@ agrega aquí con fecha.
 - **Resolución:** 480p (854×480, 30 fps) por defecto; solo cambia con
   indicación explícita.
 - **Voz TTS:** `es-AR-TomasNeural` (edge-tts) por defecto.
+- **Mezcla de audio (2026-12-02):** ganancia `volume=1.3` (antes 1.6; pedida por el
+  usuario porque saturaba) + limitador de techo
+  `alimiter=limit=0.89:attack=5:release=80:level=false` después del `amix`.
+  Objetivo medido: pico ≤ −0,9 dB, promedio ≈ −13,9 dB. Verificar siempre
+  `volumedetect` sobre el MP4 final, nunca solo sobre el WAV intermedio.
 - **Duración:** no fija por defecto. Si el usuario no indica una duración
   estimada, el video es pedagógico y se extiende lo que el contenido necesite.
   Si la indica, ajustar guion y escenas a esa duración.
@@ -72,9 +77,11 @@ agrega aquí con fecha.
   **síntesis del tema** y que **de ninguna manera reemplaza el material
   didáctico ni las clases guiadas por el docente**.
 - **Prefijo de orden en carpetas de salida:** cada carpeta de `salidas/` lleva
-  un prefijo timestamp `YYYYMMDD-HHMM-` en el NOMBRE de la carpeta (solo el
+  un prefijo timestamp `YYMMDD-HHMM-` en el NOMBRE de la carpeta (solo el
   nombre; las referencias internas no cambian) para ordenarlas por orden de
-  creación.
+  creación. El año basta con 2 dígitos (2026-12-02); TODAS las carpetas de
+  `salidas/` respetan esta convención, incluidas las anteriores (renombradas
+  retroactivamente por pedido del usuario).
 
 ## Pronunciación (edge-tts)
 
@@ -96,3 +103,73 @@ TTS y el documento conserva el término real.
 - **Clonado de voz:** como opción futura del audio, probar clonando la voz del
   usuario. No bloquea el flujo actual; mantener la voz TTS por defecto hasta
   que se pruebe.
+
+## Sincronización audio-video (2026-11-30)
+
+- **Regla:** si el texto narrado es correcto y desborda la ventana de su
+  sección, **no recortar el texto**: extender los tiempos de la animación o
+  ampliar las pausas (`self.wait`) para que la locución completa entre.
+- El recorte de guion solo procede si el usuario lo pide o si el texto era
+  incorrecto/redundante, nunca como mecanismo de sincronización.
+
+## Indentación en las animaciones (2026-11-30)
+
+- El código Python mostrado en las escenas debe conservar la **indentación
+  real del lenguaje**: es parte de la sintaxis, no un detalle estético.
+- Manim `Text` (Pango) **recorta los espacios iniciales**: la vía determinista
+  es convertir la indentación inicial a **espacios duros** (U+00A0) dentro del
+  helper `code_block` (implementado en `escenas/condicionales_operadores.py`;
+  copiar el helper actualizado en escenas nuevas).
+- Verificar la indentación en los fotogramas de las secciones con código
+  anidado (if/while/try) antes de dar por limpio el render.
+
+## Sin referencias al número de encuentro (2026-11-30)
+
+- El número de encuentro («Encuentro N», «E6», «5 de 36», etc.) es una
+  **referencia interna del docente**: NO debe aparecer en ninguna parte de la
+  presentación (video, pantalla, narración, diagrama archify, guion visible).
+- En su lugar, usar referencias de contenido («Unidad 1 — Fundamentos de
+  Python», «próximo tema: …») sin numerar encuentros.
+- El Encuentro 6 entregado hoy menciona «Encuentro 6» en la carta de título
+  (S1) y «Encuentro 7» en el cierre; corregirlo en la próxima regeneración de
+  esa presentación.
+
+## Catálogo de voces (2026-12-01)
+
+- **Voz por defecto (2026-12-01): «Tomas Locutor»** = `es-AR-TomasNeural`
+  (edge-tts) + cadena DSP de postproducción (ver
+  `references/postproduccion_voz.md`), decisión final del usuario tras
+  evaluar clonados y motores locales: «excelente puntuación general». La
+  cadena DSP se aplica SIEMPRE al audio de edge-tts antes de la mezcla.
+- **Voces alternativas disponibles** (a pedido explícito; sin cambios de
+  flujo): Felipe (clon XTTS-v2, recomendado del catálogo clonado; alternativa
+  premium: Felipe nativo vía API Cartesia, pendiente de integrar y de
+  verificar términos de uso), Skylar (clon en-US, acento anglo), Micaela
+  (clon con reserva de timbre). El benchmark de motores locales (Piper,
+  Kokoro, MeloTTS, Chatterbox) quedó cancelado por decisión del usuario.
+- **Voces clonadas (XTTS-v2 local, venv `.venv-voz/`):** disponibles como
+  opciones más; muestras grabadas con el texto espécimen
+  (`references/muestra_voz.md`):
+  - **Felipe (recomendada del catálogo clonado)** — muestra oficial
+    `entradas/voz/voz_felipe_v2.wav` (texto espécimen). Estable y sin
+    imperfecciones perceptibles.
+  - **Micaela (opción con limitaciones)** — muestra oficial
+    `entradas/voz/voz_micaela_v2.wav` (texto espécimen). El usuario la
+    acepta como opción pero con reserva: la voz generada presenta un timbre
+    con cierta "faringitis" y cadencias de la muestra original que XTTS no
+    procesa bien; mejora con la muestra espécimen pero no iguala a Felipe.
+    Usar solo si se pide explícitamente.
+  - **Skylar (opción intermedia)** — muestra `entradas/voz/voz_skylar.wav`
+    (texto espécimen, **grabada en inglés en-US**): el español generado
+    conserva un acento anglo. El usuario la ubica mejor que Micaela y menos
+    que Felipe.
+  - Historial de muestras previas: `voz_ejemplo.wav` (Felipe v1),
+    `voz_micaela.wav` (Micaela v1).
+- **Observación de calidad conocida (2026-12-01):** al clonar voces
+  femeninas, XTTS-v2 pierde «cuerpo» (cuerpo/armónicos graves del original);
+  no sucede así con la voz masculina. Mitigación futura posible: ecualización
+  leve de medios-graves sobre el wav generado, o probar motor alternativo.
+- Receta y dependencias exactas del clonado: memoria del proyecto
+  (`presentaciones-educativas-py-clonado-voz-xtts`) y `.venv-voz/`.
+- Las muestras de voz van en `entradas/voz/`; el clonado es local (XTTS-v2,
+  CPU), sin servicios externos.

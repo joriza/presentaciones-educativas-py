@@ -14,6 +14,9 @@ término real. La sustitución se aplica por script antes de generar el audio.
 | TCP/IP | te-ce-pe I P (letra por letra, sin la barra) | "la pila te-ce-pe I P" |
 | case | queis (también dentro de snake_case → "snake queis") | "se escribe snake queis" |
 | float | flout | "un valor flout, un número real" |
+| input | in-pút (acento en la i) | "la función in-pút lee datos" |
+| enter | Énter (acento en la primera e) | "presioná Énter" |
+| ValueError | véliu éror (error con acento en la e) | "lanza un véliu éror" |
 
 ## Reglas para agregar entradas
 

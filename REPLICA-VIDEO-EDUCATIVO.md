@@ -10,8 +10,8 @@ o derivar de un documento aportado en `entradas/`.
 
 ## Estructura de `salidas/` por tema
 
-```
-salidas/YYYYMMDD-HHMM-<tema>/         # prefijo timestamp SOLO en el nombre de la carpeta
+```text
+salidas/YYMMDD-HHMM-<tema>/          # prefijo timestamp SOLO en el nombre de la carpeta (año a 2 dígitos, desde 2026-12-02)
 ├── video_<tema>.mp4                  # ENTREGABLE 1 final (siempre con audio)
 ├── guion_narracion.md                # guion de la locución (términos reales)
 ├── <tema>.<tipo>.json                # spec archify (workflow, dataflow, etc.)
@@ -125,7 +125,7 @@ basar el guion estrictamente en él; no extrapolar.
    ```bash
    ffmpeg -f lavfi -i anullsrc=r=24000:cl=mono -t <dur> \
      -i s1.mp3 ... -i sN.mp3 \
-     -filter_complex "[1]adelay=300|300[a1]; ... ;[0][a1]...[aN]amix=inputs=N+1:normalize=0,volume=1.6[aout]" \
+     -filter_complex "[1]adelay=300|300[a1]; ... ;[0][a1]...[aN]amix=inputs=N+1:normalize=0,volume=1.3,alimiter=limit=0.89:attack=5:release=80:level=false[aout]" \
      -map "[aout]" -t <dur> -c:a pcm_s16le narracion.wav
    ```
 

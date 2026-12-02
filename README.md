@@ -40,7 +40,28 @@ Versión corta:
 4. Autor JSON archify en `salidas/`, validar 9/9 showcase, `deliver` el HTML
    en `salidas/`, `visual-check` en 4 viewports.
 
+## Stack tecnológico
+
+- **Python 3.11+** — lenguaje base del pipeline (scripts de generación,
+  TTS, mezcla y verificación).
+- **Manim 0.22** — motor de animación: genera el video educativo (480p30
+  por defecto) desde una scene por tema en `escenas/`.
+- **edge-tts** — voces neuronales de Microsoft (por defecto
+  `es-AR-TomasNeural`, «Tomas Locutor»); sustituciones fonéticas
+  deterministas vía `references/pronunciacion.md` (sin SSML).
+- **XTTS-v2 local (Coqui, CPU)** — clonado de voz opcional en `.venv-voz/`
+  (Felipe, Skylar, Micaela); alternativa a las voces edge-tts a pedido.
+- **ffmpeg** — cadena DSP de postproducción de voz (EQ, compresión,
+  limitador según `references/postproduccion_voz.md`), mezcla de las
+  locuciones sobre silencio (`amix` + `volume=1.3` + `alimiter`), mux
+  final AAC 128k y extracción de fotogramas de verificación.
+- **archify** (skill Node.js) — autoría, validación (showcase 9/9),
+  `deliver` y `visual-check` del diagrama explorable HTML en modo dark.
+- **Node.js** — runtime del skill archify (validador, generador del HTML
+  interactivo y reporte visual en 4 viewports).
+
 ## Entorno requerido
 
 Python 3.11+, `manim` (probado con 0.22.1), `ffmpeg`, `edge-tts`,
 Node.js con el skill archify (`C:\Users\USER\.pi\agent\skills\archify\`).
+El clonado de voz usa el venv aparte `.venv-voz/` (opcional).
