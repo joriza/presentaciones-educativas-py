@@ -186,8 +186,10 @@ TTS y el documento conserva el término real.
     (texto espécimen, **grabada en inglés en-US**): el español generado
     conserva un acento anglo. El usuario la ubica mejor que Micaela y menos
     que Felipe.
-  - Historial de muestras previas: `voz_ejemplo.wav` (Felipe v1),
-    `voz_micaela.wav` (Micaela v1).
+  - Historial (2026-12-02): las muestras v1 (`voz_ejemplo.wav`,
+    `voz_micaela.wav`) fueron eliminadas por obsoletas (regla de dependencia:
+    solo se conservan las muestras del catálogo vigente); recuperables de la
+    memoria del proyecto si hiciera falta.
 - **Observación de calidad conocida (2026-12-01):** al clonar voces
   femeninas, XTTS-v2 pierde «cuerpo» (cuerpo/armónicos graves del original);
   no sucede así con la voz masculina. Mitigación futura posible: ecualización
