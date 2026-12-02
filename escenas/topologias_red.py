@@ -275,6 +275,7 @@ class TopologiasRed(Scene):
             Text("Malla: caminos de sobra", font_size=28, color=BLUE_D),
         ).arrange(DOWN, buff=0.4).move_to(ORIGIN)
         self.play(LaggedStart(*[Write(t2) for t2 in lines], lag_ratio=0.35))
-        self.wait(7.5)
+        # Ventana ampliada para la narración S9 (15.0 s) — regla: no recortar texto
+        self.wait(11.0)
         self.play(FadeOut(lines))
         self.wait(0.5)
