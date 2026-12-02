@@ -23,6 +23,10 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   temporales se eliminan al cerrar la entrega
   (`python scripts/limpiar_huerfanos.py`, dry-run por defecto, `--apply`
   para eliminar).
+- **Medición de consumo:** `python scripts/medir_consumo.py` (tokens,
+  costo y duración por sesión de pi; `--por-gen` atribuye por presentación;
+  marca disparos > 2× la mediana). La atribución por gen es aproximada:
+  cuenta la sesión completa para cada `salidas/<gen>` mencionada en ella.
 - **Pipeline de audio compartido:** TTS medido con
   `python scripts/generar_tts.py --gen salidas/<gen>` (glosario base en
   `core/tts_base.py` + glosario opcional del tema en `<gen>/glosario.py`);
