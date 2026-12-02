@@ -1,4 +1,5 @@
 # Video educativo animado: Topologías de red (bus, anillo, estrella, malla)
+# Estilo: mixto, predominio esquema (diagramas de topología + comparativa + quiz)
 # Render: manim -r 854,480 --fps 30 topologias_red.py TopologiasRed
 from manim import (
     BLUE_D,
@@ -64,8 +65,7 @@ class TopologiasRed(Scene):
         self.play(Write(t))
         if s is not None:
             self.play(FadeIn(s, shift=UP * 0.2))
-        self.wait(1.2)
-        self.play(FadeOut(grp))
+        return grp
 
     def section_header(self, txt):
         h = Text(txt, weight=BOLD, color=ACCENT).scale(0.6)
@@ -79,9 +79,29 @@ class TopologiasRed(Scene):
         return r
 
     def construct(self):
-        # ---------- 1. Intro ----------
+        # ---------- 1. Apertura silenciosa (sin audio) ----------
         self.mark_time("S1")
-        self.title_card("Topologías de red", "Bus · Anillo · Estrella · Malla")
+        aviso = Text("AVISO", font_size=32, weight=BOLD, color=ORANGE)
+        aviso.move_to(UP * 1.2)
+        card1 = Text(
+            "Este video es una síntesis del tema.",
+            font_size=30, weight=BOLD).move_to(ORIGIN)
+        card2 = Text(
+            "No reemplaza el material didáctico\nni las clases guiadas por el docente.",
+            font_size=26, color=GREY_A, line_spacing=1.3)
+        card2.next_to(card1, DOWN, buff=0.6)
+        grp = VGroup(aviso, card1, card2)
+        self.play(FadeIn(aviso, scale=0.8))
+        self.play(Write(card1))
+        self.play(FadeIn(card2, shift=UP * 0.2))
+        self.wait(5.5)
+        self.play(FadeOut(grp))
+
+        # ---------- 2. Intro ----------
+        self.mark_time("S2")
+        card = self.title_card("Topologías de red", "Bus · Anillo · Estrella · Malla")
+        self.wait(1.0)
+        self.play(FadeOut(card))
         h = self.section_header("Física vs. lógica")
         fis = Text("Topología FÍSICA: cómo están cableados los equipos",
                    font_size=24, color=WHITE)
@@ -91,11 +111,11 @@ class TopologiasRed(Scene):
         log.next_to(fis, DOWN, buff=0.6)
         self.play(Write(fis))
         self.play(Write(log))
-        self.wait(15.5)
-        self.play(FadeOut(h), FadeOut(fis), FadeOut(log))
+        self.wait(13.5)
+        self.play(FadeOut(VGroup(h, fis, log)))
 
-        # ---------- 2. Bus ----------
-        self.mark_time("S2")
+        # ---------- 3. Bus ----------
+        self.mark_time("S3")
         h = self.section_header("1 · Topología en bus")
         trunk = Line(LEFT * 3.6, RIGHT * 3.6, stroke_width=8, color=GREY_B)
         trunk.move_to(UP * 0.4)
@@ -118,12 +138,12 @@ class TopologiasRed(Scene):
                     font_size=22, color=RED).next_to(nodes, DOWN, buff=0.5)
         self.play(Write(note))
         rule = self.synth_rule("Simple y económica · un solo dominio de colisiones")
-        self.wait(14.0)
+        self.wait(12.0)
         self.play(FadeOut(h), FadeOut(VGroup(trunk, nodes, lines, term_l, term_r,
                                              note, rule)))
 
-        # ---------- 3. Anillo ----------
-        self.mark_time("S3")
+        # ---------- 4. Anillo ----------
+        self.mark_time("S4")
         h = self.section_header("2 · Topología en anillo")
         ring = Circle(radius=1.7, color=GREY_B, stroke_width=6)
         ring.move_to(UP * 0.3)
@@ -140,16 +160,15 @@ class TopologiasRed(Scene):
         self.play(token.animate.move_to(nodes[1].get_center()), run_time=0.8)
         self.play(token.animate.move_to(nodes[2].get_center()), run_time=0.8)
         self.play(token.animate.move_to(nodes[3].get_center()), run_time=0.8)
-        self.wait(1)
         note = Text("Un corte puede dejar sin servicio a toda la red",
-                    font_size=22, color=RED).next_to(ring, DOWN, buff=2.6)
+                    font_size=22, color=RED).to_edge(DOWN, buff=1.2)
         self.play(Write(note))
         rule = self.synth_rule("Acceso ordenado por token · un solo sentido")
-        self.wait(12.5)
+        self.wait(10.5)
         self.play(FadeOut(h), FadeOut(VGroup(ring, nodes, token, tlabel, note, rule)))
 
-        # ---------- 4. Estrella ----------
-        self.mark_time("S4")
+        # ---------- 5. Estrella ----------
+        self.mark_time("S5")
         h = self.section_header("3 · Topología en estrella")
         sw = node("SWITCH", GREEN_D, width=1.4, height=0.7).move_to(ORIGIN)
         pcs = VGroup(*[node(f"PC{i}", width=0.9, height=0.55) for i in range(1, 5)])
@@ -167,11 +186,11 @@ class TopologiasRed(Scene):
                     font_size=22, color=GREEN).to_edge(DOWN, buff=1.2)
         self.play(FadeIn(note))
         rule = self.synth_rule("La más usada hoy · punto débil: el switch central")
-        self.wait(17.5)
+        self.wait(14.5)
         self.play(FadeOut(h), FadeOut(VGroup(sw, pcs, lines, dot, note, rule)))
 
-        # ---------- 5. Malla ----------
-        self.mark_time("S5")
+        # ---------- 6. Malla ----------
+        self.mark_time("S6")
         h = self.section_header("4 · Topología en malla")
         pts = [UL * 2.1, UR * 2.1, LEFT * 2.4, ORIGIN, RIGHT * 2.4, DL * 2.1,
                DR * 2.1]
@@ -190,12 +209,12 @@ class TopologiasRed(Scene):
                     font_size=22, color=GREEN).to_edge(DOWN, buff=1.2)
         self.play(FadeIn(note))
         rule = self.synth_rule("Total: todos con todos · Parcial: solo lo crítico")
-        self.wait(16.0)
+        self.wait(13.0)
         self.play(FadeOut(h), FadeOut(VGroup(nodes, links, note, rule)))
 
-        # ---------- 6. Comparación ----------
-        self.mark_time("S6")
-        h = self.section_header("5 · Comparación")
+        # ---------- 7. Comparativa ----------
+        self.mark_time("S7")
+        h = self.section_header("5 · Comparativa")
         headers = ["", "BUS", "ANILLO", "ESTRELLA", "MALLA"]
         rows_data = [
             ("Costo", "bajo", "medio", "medio", "alto"),
@@ -214,11 +233,41 @@ class TopologiasRed(Scene):
         self.play(FadeIn(hdr, shift=DOWN * 0.2))
         self.play(LaggedStart(*[FadeIn(r, shift=LEFT * 0.3) for r in rows],
                               lag_ratio=0.25))
-        self.wait(20.5)
+        self.wait(15.5)
         self.play(FadeOut(h), FadeOut(hdr), FadeOut(rows))
 
-        # ---------- 7. Síntesis ----------
-        self.mark_time("S7")
+        # ---------- 8. Quiz ----------
+        self.mark_time("S8")
+        h = self.section_header("Quiz")
+        q = Text("¿Qué topología hay en tu casa?", font_size=30,
+                 weight=BOLD, color=ACCENT).move_to(UP * 1.3)
+        self.play(Write(q))
+        opts = VGroup()
+        opt_texts = [
+            "A · Bus: un solo cable para todos",
+            "B · Anillo: datos en círculo con token",
+            "C · Estrella: todo pasa por el switch",
+            "D · Malla: caminos de sobra",
+        ]
+        for t in opt_texts:
+            opts.add(Text(t, font_size=24, color=WHITE))
+        opts.arrange(DOWN, buff=0.4, aligned_edge=LEFT).move_to(DOWN * 0.4)
+        self.play(LaggedStart(*[FadeIn(o, shift=LEFT * 0.3) for o in opts],
+                              lag_ratio=0.3))
+        hint = Text("Pensalo antes de que termine la pausa…",
+                    font_size=22, color=GREY_A).to_edge(DOWN, buff=0.4)
+        self.play(FadeIn(hint))
+        self.wait(6.0)
+        reveal = Text("Respuesta: C — la estrella es la típica red doméstica",
+                      font_size=24, color=GREEN)
+        reveal.move_to(UP * 0.4 + DOWN * 2.9)
+        reveal.next_to(opts, DOWN, buff=0.5)
+        self.play(Write(reveal))
+        self.wait(5.0)
+        self.play(FadeOut(VGroup(h, q, opts, hint, reveal)))
+
+        # ---------- 9. Cierre ----------
+        self.mark_time("S9")
         lines = VGroup(
             Text("Bus: un camino compartido", font_size=28, color=ORANGE),
             Text("Anillo: un círculo ordenado", font_size=28, color=WHITE),
@@ -226,6 +275,6 @@ class TopologiasRed(Scene):
             Text("Malla: caminos de sobra", font_size=28, color=BLUE_D),
         ).arrange(DOWN, buff=0.4).move_to(ORIGIN)
         self.play(LaggedStart(*[Write(t2) for t2 in lines], lag_ratio=0.35))
-        self.wait(11.5)
+        self.wait(7.5)
         self.play(FadeOut(lines))
         self.wait(0.5)
