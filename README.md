@@ -25,9 +25,9 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   para eliminar).
 - **Medición de consumo:** `python scripts/medir_consumo.py` (tokens,
   costo y duración por sesión de pi; `--por-gen` atribuye por presentación;
-  marca disparos > 2× la mediana). **Regla permanente:** al cerrar cada
-  presentación, ejecutar `--registrar <gen>`, informar tiempo/tokens/costo
-  por pantalla y avisar si hay disparo; el registro histórico queda en
+  marca disparos > 2× la mediana). **Regla permanente:** al recibir el
+  encargo, `--iniciar <gen>`; al cerrar, `--registrar <gen>` — informa la
+  **diferencia** (consumo de la tarea) por pantalla y avisa disparos; el registro histórico queda en
   `registro-consumo.md` (raíz, versionado). La atribución por gen es
   aproximada: cuenta la sesión completa para cada `salidas/<gen>`
   mencionada en ella.

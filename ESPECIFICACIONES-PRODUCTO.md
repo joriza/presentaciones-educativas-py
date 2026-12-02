@@ -95,11 +95,12 @@ agrega aquí con fecha.
     (ventanas MARK, mezcla, mux y volumedetect) y
     `scripts/limpiar_huerfanos.py` (purga de temporales; dry-run por defecto,
     eliminación solo con `--apply`).
-- **Medición de consumo — regla permanente (2026-12-02):** al finalizar cada
-  presentación (mp4 final verificado), ejecutar
-  `python scripts/medir_consumo.py --registrar <gen>` e **informar por
-  pantalla** al usuario el insumo de tiempo, tokens y costo de esa
-  presentación. El script avisa cuando el costo o el tiempo supera 2× la
+- **Medición de consumo — regla permanente (2026-12-02, corregida):** el
+  registro mide LA TAREA, no la sesión. Al recibir el encargo de generar una
+  presentación, ejecutar `python scripts/medir_consumo.py --iniciar <gen>`
+  (foto del consumo acumulado de la sesión activa). Al finalizar (mp4
+  verificado), ejecutar `--registrar <gen>`: muestra la **diferencia** —
+  tokens, costo y tiempo de la tarea encargada — e **informar por pantalla**. El script avisa cuando el costo o el tiempo supera 2× la
   mediana histórica de las sesiones del proyecto y agrega la fila al
   registro permanente **`registro-consumo.md`** (versionado en la raíz),
   fuente de consulta futura. Si hay disparo, mencionarlo explícitamente en

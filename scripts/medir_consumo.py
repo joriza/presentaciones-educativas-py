@@ -5,21 +5,16 @@ Agrega los registros de sesión de pi (~/.pi/agent/sessions) para este
 proyecto: cada mensaje de asistente trae usage (input, output, cacheRead,
 cacheWrite) y costo; los timestamps de las entradas dan la duración.
 
-Atribución a presentaciones (APROXIMADA): una sesión se cuenta para cada
-«salidas/<gen>» mencionada en su conversación. Si una sesión generó varias
-presentaciones, su consumo completo aparece en cada una (no se divide).
+Flujo por tarea (desde la corrección 2026-12-02):
+  1. Al recibir el encargo:  python scripts/medir_consumo.py --iniciar <gen>
+     (foto del consumo acumulado de la sesión activa en
+     salidas/<gen>/consumo_inicio.json)
+  2. Al cerrar la entrega:   python scripts/medir_consumo.py --registrar <gen>
+     (DIFERENCIA desde la foto = consumo de la tarea; avisa disparos y
+     agrega la fila al registro permanente registro-consumo.md)
 
-Detección de disparos: marca las sesiones con costo o duración mayores a
-2× la mediana de todas las sesiones.
-
-Uso:
-    python scripts/medir_consumo.py                 # resumen por sesión
-    python scripts/medir_consumo.py --por-gen       # resumen por presentación
-    python scripts/medir_consumo.py --umbral 1.5    # otro factor de disparo
-    python scripts/medir_consumo.py --registrar 261203-1000-tema
-        # cierra una presentación: imprime su consumo, avisa si se dispara
-        # (> 2× mediana) y agrega la fila al registro permanente
-        # registro-consumo.md en la raíz del proyecto (versionado)
+Detección de disparos: costo o tiempo de la tarea > 2× la mediana de las
+sesiones del proyecto (ajustable con --umbral).
 """
 
 from __future__ import annotations
@@ -110,48 +105,106 @@ def cargar_sesion(archivo: Path) -> dict | None:
     }
 
 
-def cerrar_gen(gen: str, sesiones: list[dict], mediana_costo: float,
+def sesion_activa(sesiones_dir: Path) -> dict | None:
+    """La sesión más recientemente modificada de este proyecto (la activa)."""
+    candidatos = sorted(sesiones_dir.rglob("*.jsonl"),
+                        key=lambda p: p.stat().st_mtime, reverse=True)
+    for archivo in candidatos:
+        s = cargar_sesion(archivo)
+        if s is not None:
+            return s
+    return None
+
+
+def iniciar_gen(gen: str, sesiones_dir: Path) -> int:
+    """Foto de inicio de tarea: consumo acumulado de la sesión activa."""
+    s = sesion_activa(sesiones_dir)
+    if s is None:
+        print("ERROR: no hay sesión activa de este proyecto", file=sys.stderr)
+        return 1
+    carpeta = PROYECTO / "salidas" / gen
+    carpeta.mkdir(parents=True, exist_ok=True)
+    foto = {
+        "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
+        "sesion": s["archivo"],
+        "tokens": s["total_tokens"],
+        "costo": s["costo"],
+        "segundos_sesion": s["segundos"],
+    }
+    destino = carpeta / "consumo_inicio.json"
+    destino.write_text(json.dumps(foto, indent=1), encoding="utf-8")
+    print(f"INICIO {gen}: foto guardada ({s['total_tokens']:,d} tokens acumulados "
+          f"en la sesión; {horas(s['segundos'])} de sesión)")
+    print(f"  -> {destino}")
+    return 0
+
+
+def cerrar_gen(gen: str, sesiones_dir: Path, mediana_costo: float,
                mediana_tiempo: float, umbral_costo: float,
                umbral_tiempo: float) -> int:
-    """Cierre de una presentación: reporte en pantalla, aviso de disparo y fila
-    en el registro permanente registro-consumo.md."""
-    coincidentes = [s for s in sesiones if re.search(re.escape(gen), s["texto"])]
-    if not coincidentes:
-        print(f"ERROR: ninguna sesión menciona «{gen}» (¿nombre exacto de salidas/<gen>?)",
+    """Cierre de una presentación: DIFERENCIA desde la foto de --iniciar.
+
+    Reporte en pantalla, aviso de disparo y fila en registro-consumo.md.
+    """
+    foto_path = PROYECTO / "salidas" / gen / "consumo_inicio.json"
+    if not foto_path.is_file():
+        print(f"ERROR: no hay foto de inicio ({foto_path}). Ejecutar "
+              f"`--iniciar {gen}` al momento del encargo.", file=sys.stderr)
+        return 1
+    try:
+        foto = json.loads(foto_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"ERROR: foto de inicio ilegible ({foto_path}): {exc}", file=sys.stderr)
+        return 1
+    actual = None
+    for archivo in sorted(sesiones_dir.rglob("*.jsonl")):
+        if archivo.name == foto["sesion"]:
+            actual = cargar_sesion(archivo)
+            break
+    if actual is None:
+        print(f"ERROR: la sesión de inicio ({foto['sesion']}) ya no existe",
               file=sys.stderr)
         return 1
-    tokens = sum(s["total_tokens"] for s in coincidentes)
-    costo = sum(s["costo"] for s in coincidentes)
-    segundos = sum(s["segundos"] for s in coincidentes)
+    tokens = actual["total_tokens"] - foto["tokens"]
+    costo = actual["costo"] - foto["costo"]
+    segundos = actual["segundos"] - foto["segundos_sesion"]
     disparos = []
     if costo > umbral_costo:
-        disparos.append(f"COSTO {costo:.2f} US$ > 2× mediana ({mediana_costo:.2f} US$)")
+        disparos.append(f"COSTO {costo:.2f} US$ > 2x mediana ({mediana_costo:.2f} US$)")
     if segundos > umbral_tiempo:
-        disparos.append(f"TIEMPO {horas(segundos)} > 2× mediana ({horas(mediana_tiempo)})")
-    print(f"\n=== CIERRE {gen} ===")
-    print(f"sesiones: {len(coincidentes)}  tokens: {tokens:,d}  "
-          f"costo: US$ {costo:.2f}  tiempo acumulado: {horas(segundos)}")
+        disparos.append(f"TIEMPO {horas(segundos)} > 2x mediana ({horas(mediana_tiempo)})")
+    print(f"\n=== CIERRE {gen} (consumo de la tarea, no de la sesión) ===")
+    print(f"inicio de tarea: {foto['fecha']}")
+    print(f"tokens de la tarea: {tokens:,d}  costo: US$ {costo:.2f}  "
+          f"tiempo: {horas(segundos)}")
     if disparos:
         for d in disparos:
-            print(f"⚠ DISPARO: {d}")
+            print(f"AVISO DISPARO: {d}")
     else:
-        print("sin disparos (dentro de 2× la mediana histórica)")
+        print("sin disparos (dentro de 2x la mediana histórica)")
 
     registro = PROYECTO / "registro-consumo.md"
-    fecha = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
-    fila = (f"| {fecha} | {gen} | {len(coincidentes)} | {tokens:,d} | "
-            f"{costo:.2f} | {horas(segundos)} | {'⚠ ' + '; '.join(disparos) if disparos else 'OK'} |\n")
+    fecha_cierre = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    estado = "AVISO: " + "; ".join(disparos) if disparos else "OK"
+    fila = (f"| {fecha_cierre} | {gen} | tarea | {tokens:,d} | "
+            f"{costo:.2f} | {horas(segundos)} | {estado} |\n")
     if not registro.exists():
-        registro.write_text(
+        encabezado = (
             "# Registro de consumo por presentación\n\n"
             "Agregado por `scripts/medir_consumo.py --registrar <gen>` al cerrar "
-            "cada presentación. Disparo = costo o tiempo > 2× la mediana histórica "
-            "de las sesiones del proyecto al momento del cierre.\n\n"
-            "| cierre | generación | sesiones | tokens | US$ | tiempo | estado |\n"
-            "|---|---|---|---|---|---|---|\n",
-            encoding="utf-8")
+            "cada presentación. El valor es la DIFERENCIA de la sesión activa "
+            "desde la foto de `--iniciar <gen>` (tomada al momento del encargo): "
+            "es el consumo de la tarea, no de la sesión completa. Disparo = "
+            "costo o tiempo de la tarea > 2x la mediana histórica de las "
+            "sesiones del proyecto. Filas con criterio «sesiones» (anteriores "
+            "al 2026-12-02) usaban el método viejo: sesiones completas por gen.\n\n"
+            "| cierre | generación | criterio | tokens | US$ | tiempo | estado |\n"
+            "|---|---|---|---|---|---|---|\n"
+        )
+        registro.write_text(encabezado, encoding="utf-8")
     with registro.open("a", encoding="utf-8") as fh:
         fh.write(fila)
+    foto_path.unlink()  # consumida: una foto sirve para un solo cierre
     print(f"registrado en {registro.name}")
     return 0
 
@@ -168,14 +221,20 @@ def main() -> int:
     parser.add_argument("--umbral", type=float, default=2.0,
                         help="factor sobre la mediana para marcar disparo (default 2.0)")
     parser.add_argument("--sesiones-dir", type=Path, default=SESIONES_DIR)
+    parser.add_argument("--iniciar", metavar="GEN",
+                        help="marcar el inicio de la tarea: foto del consumo de "
+                             "la sesión activa en salidas/<gen>/consumo_inicio.json")
     parser.add_argument("--registrar", metavar="GEN",
-                        help="cerrar una presentación: reportar, avisar disparos "
-                             "y agregar la fila a registro-consumo.md")
+                        help="cerrar una presentación: DIFERENCIA desde --iniciar, "
+                             "avisar disparos y agregar la fila a registro-consumo.md")
     args = parser.parse_args()
 
     if not args.sesiones_dir.is_dir():
         print(f"No existe {args.sesiones_dir}", file=sys.stderr)
         return 1
+
+    if args.iniciar:
+        return iniciar_gen(args.iniciar, args.sesiones_dir)
 
     sesiones = []
     for archivo in sorted(args.sesiones_dir.rglob("*.jsonl")):
@@ -192,8 +251,8 @@ def main() -> int:
     umbral_tiempo = mediana_tiempo * args.umbral
 
     if args.registrar:
-        return cerrar_gen(args.registrar, sesiones, mediana_costo, mediana_tiempo,
-                          umbral_costo, umbral_tiempo)
+        return cerrar_gen(args.registrar, args.sesiones_dir, mediana_costo,
+                          mediana_tiempo, umbral_costo, umbral_tiempo)
 
     print(f"{'inicio':17s} {'dur':>5s} {'msgs':>5s} {'tokens':>10s} {'in':>9s} "
           f"{'out':>7s} {'cache':>10s} {'US$':>8s}  modelos / disparo")
@@ -213,7 +272,7 @@ def main() -> int:
     costo_total = sum(s["costo"] for s in sesiones)
     print(f"\nTOTAL {len(sesiones)} sesiones: {total:,d} tokens, US$ {costo_total:.2f}")
     print(f"(mediana: {mediana_costo:.2f} US$ / {horas(mediana_tiempo)}; "
-          f"disparo > {args.umbral}× mediana)")
+          f"disparo > {args.umbral}x mediana)")
 
     if not args.por_gen:
         return 0
