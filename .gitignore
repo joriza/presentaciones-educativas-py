@@ -2,12 +2,13 @@ media/
 __pycache__/
 *.pyc
 # salidas autocontenidas: todo ignorado EXCEPTO las escenas versionadas
-# (salidas/<gen>/escenas/<tema>.py) y los documentos fuente co-locados
-# (salidas/<gen>/entradas/). Borrar una generación = rm -rf salidas/<gen>.
+# (salidas/<gen>/escenas/<tema>.py). Los documentos fuente co-locados
+# (salidas/<gen>/entradas/) NO se versionan: mueren con la salida (decisión
+# del usuario 2026-12-02: salidas temporales). Borrar una generación =
+# rm -rf salidas/<gen>.
 salidas/**
 !salidas/**/
 !salidas/*/escenas/**
-!salidas/*/entradas/**
 
 # venvs locales y muestras de voz personales (no versionar)
 .venv-voz/

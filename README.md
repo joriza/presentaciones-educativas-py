@@ -53,12 +53,12 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   `salidas/<gen>/` — escena (`escenas/<tema>.py` dentro de la carpeta),
   **documentos fuente** (`entradas/` dentro de la carpeta), media
   Manim (`.manim_media/`), venvs/scripts one-off y entregables. Borrar una
-  generación es `rm -rf salidas/<gen>`, sin huérfanos. La escena y los
-  documentos fuente están versionados (excepciones en `.gitignore`).
-  `entradas/` raíz es SOLO zona de descarga: al iniciar la generación, sus
-  documentos se mueven (`git mv`) a `salidas/<gen>/entradas/`. Referencias de
-  estilo y estructura: `references/escenas/` (`ejemplo_568b.py`,
-  `dispositivos_conexionado.py`, `condicionales_operadores.py`).
+  generación es `rm -rf salidas/<gen>`, sin huérfanos. SOLO la escena está
+  versionada (excepción en `.gitignore`); los documentos fuente NO: mueren
+  con la salida (decisión 2026-12-02, salidas temporales). `entradas/` raíz
+  es SOLO zona de descarga: al iniciar la generación, sus documentos se
+  mueven (mv) a `salidas/<gen>/entradas/`. Referencias de estilo y
+  estructura: `references/escenas/`.
 - `references/` — reglas y guiones reutilizables (ver `REPLICA-VIDEO-EDUCATIVO.md`).
 
 ## Flujo resumido

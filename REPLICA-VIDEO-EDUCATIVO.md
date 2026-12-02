@@ -8,12 +8,12 @@ o derivar de un documento aportado en `entradas/`.
 > (escena, documentos fuente, media Manim, narraciones, spec archify, HTML
 > archify, venvs one-off) viven dentro de su carpeta **`salidas/<gen>/`** — la
 > generación es autocontenida: borrarla es `rm -rf salidas/<gen>`, sin
-> huérfanos. La escena (`salidas/<gen>/escenas/<tema>.py`) y los documentos
-> fuente (`salidas/<gen>/entradas/`) están versionados (excepciones en
-> `.gitignore`). `entradas/` raíz es SOLO zona de descarga: al iniciar la
-> generación, sus documentos se mueven (`git mv`) dentro de la carpeta de la
-> generación. Las referencias de estilo/estructura viven en
-> `references/escenas/`.
+> huérfanos. La escena (`salidas/<gen>/escenas/<tema>.py`) está versionada
+> (excepción en `.gitignore`); los documentos fuente NO (decisión
+> 2026-12-02: mueren con la salida). `entradas/` raíz es SOLO zona de
+> descarga: al iniciar la generación, sus documentos se mueven (mv) dentro
+> de la carpeta de la generación. Las referencias de estilo/estructura viven
+> en `references/escenas/`.
 
 ## Estructura de `salidas/` por tema
 
@@ -57,8 +57,9 @@ Tabla de escenas con contenido y duración estimada, tiempo total del video,
 tiempo estimado de trabajo, y los dos entregables. Esperar conformidad.
 
 Si el tema viene de un documento aportado (en `entradas/` raíz como zona de
-descarga), MOVERLO PRIMERO con `git mv` a `salidas/<gen>/entradas/` y basar el
-guion estrictamente en él; no extrapolar.
+descarga), MOVERLO PRIMERO con `mv` a `salidas/<gen>/entradas/` y basar el
+guion estrictamente en él; no extrapolar. El documento NO se versiona: vive
+y muere con la salida (decisión del usuario 2026-12-02).
 
 ## Paso 2 — Scene de Manim
 

@@ -13,8 +13,10 @@ agrega aquí con fecha.
      conocimiento del dominio (acordar alcance si hace falta).
   2. **Basado en documentos:** el usuario aporta uno o varios documentos en
      `entradas/` raíz (solo zona de descarga); al iniciar la generación se
-     mueven con `git mv` a `salidas/<gen>/entradas/` (autocontención); el
-     guion se basa estrictamente en ellos, sin extrapolar.
+     mueven con `mv` a `salidas/<gen>/entradas/` (autocontención, SIN
+     versionar: viven y mueren con la salida — decisión 2026-12-02,
+     salidas temporales); el guion se basa estrictamente en ellos, sin
+     extrapolar.
 
 ## Entregables
 
@@ -64,9 +66,9 @@ agrega aquí con fecha.
 
 ## Convenciones de salida y flujo (2025-11-30)
 
-- `salidas/` va en `.gitignore` (excepciones: las escenas co-locadas
-  `salidas/<gen>/escenas/*.py` y los documentos fuente co-locados
-  `salidas/<gen>/entradas/*` sí se versionan).
+- `salidas/` va en `.gitignore` (única excepción: las escenas co-locadas
+  `salidas/<gen>/escenas/*.py` se versionan; los documentos fuente
+  co-locados NO — viven y mueren con la salida).
 - **Borrado de una generación:** `rm -rf salidas/<gen>`. La carpeta es
   autocontenida (entrega + escena + media Manim + venvs/scripts one-off);
   no quedan huérfanos. Si la escena versionada hiciera falta de nuevo, se
