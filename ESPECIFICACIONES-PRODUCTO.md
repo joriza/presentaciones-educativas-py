@@ -30,10 +30,11 @@ agrega aquí con fecha.
 - **Resolución:** 480p (854×480, 30 fps) por defecto; solo cambia con
   indicación explícita.
 - **Voz TTS:** `es-AR-TomasNeural` (edge-tts) por defecto.
-- **Mezcla de audio (2026-12-02):** ganancia `volume=1.3` (antes 1.6; pedida por el
-  usuario porque saturaba) + limitador de techo
-  `alimiter=limit=0.89:attack=5:release=80:level=false` después del `amix`.
-  Objetivo medido: pico ≤ −0,9 dB, promedio ≈ −13,9 dB. Verificar siempre
+- **Mezcla de audio (2026-12-02, actualizado):** ganancia `volume=1.3` +
+  limitador de techo `alimiter=limit=0.87:attack=5:release=80:level=false`
+  después del `amix`. Historial: 1.6 (saturaba) → 1.3; limitador 0.89 →
+  **0.87** (con modelo_osi el 0.89 midió pico −0,8 dB > −0,9 objetivo).
+  Objetivo medido: pico ≤ −0,9 dB, promedio ≈ −14 dB. Verificar siempre
   `volumedetect` sobre el MP4 final, nunca solo sobre el WAV intermedio.
 - **Duración:** no fija por defecto. Si el usuario no indica una duración
   estimada, el video es pedagógico y se extiende lo que el contenido necesite.

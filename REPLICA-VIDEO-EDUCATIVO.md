@@ -104,6 +104,15 @@ y muere con la salida (decisión del usuario 2026-12-02).
 - Para cada generación, generar primero el TTS y fijar los `self.wait` con
   esas duraciones (ventana = locución + ~1.5 s); tras el primer render,
   verificar los MARK y ajustar los waits una vez si algo desborda.
+- **ESTÁNDAR (2026-12-02, defecto del flujo detectado en modelo_osi):** el
+  orden generación de escena → TTS subestima: 8/9 locuciones desbordaron la
+  ventana (hasta +10.9 s) y obligaron a re-render completo. Orden correcto:
+  (1) dry-run para los MARK con waits holgados, (2) generar TTS y medir cada
+  MP3, (3) fijar los waits definitivos con la duración real, (4) UN solo
+  render final. Nunca estimar waits solo por caracteres.
+- Las llamadas `mark_time` son parte del pipeline de sincronización de audio
+  (emiten `MARK <tag> <t>` a stderr): NO eliminarlas al limpiar la escena;
+  documentarlas en el encabezado del archivo.
 
 ## Paso 3 — Narración con edge-tts
 
@@ -143,7 +152,7 @@ y muere con la salida (decisión del usuario 2026-12-02).
    ```bash
    ffmpeg -f lavfi -i anullsrc=r=24000:cl=mono -t <dur> \
      -i s1.mp3 ... -i sN.mp3 \
-     -filter_complex "[1]adelay=300|300[a1]; ... ;[0][a1]...[aN]amix=inputs=N+1:normalize=0,volume=1.3,alimiter=limit=0.89:attack=5:release=80:level=false[aout]" \
+     -filter_complex "[1]adelay=300|300[a1]; ... ;[0][a1]...[aN]amix=inputs=N+1:normalize=0,volume=1.3,alimiter=limit=0.87:attack=5:release=80:level=false[aout]" \
      -map "[aout]" -t <dur> -c:a pcm_s16le narracion.wav
    ```
 
