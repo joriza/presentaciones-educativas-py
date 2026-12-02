@@ -44,16 +44,21 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   por sección, usando siempre el que mejor se adapte a cada contenido. La
   combinación elegida se declara en el plan de escenas (qué estilo usa cada
   sección).
-- `entradas/` — material fuente aportado (PDF, apuntes). El guion se basa
-  estrictamente en este material; si no hay documento, se acuerda con el
-  usuario si se usa conocimiento público del dominio.
+- `entradas/` — material fuente aportado (PDF, apuntes), SOLO como zona de
+  descarga temporal. El guion se basa estrictamente en este material; si no
+  hay documento, se acuerda con el usuario si se usa conocimiento público
+  del dominio. Al iniciar la generación, los documentos se mueven a
+  `salidas/<gen>/entradas/` (autocontención).
 - **Salidas autocontenidas:** cada generación vive íntegramente en
-  `salidas/<gen>/` — escena (`escenas/<tema>.py` dentro de la carpeta), media
+  `salidas/<gen>/` — escena (`escenas/<tema>.py` dentro de la carpeta),
+  **documentos fuente** (`entradas/` dentro de la carpeta), media
   Manim (`.manim_media/`), venvs/scripts one-off y entregables. Borrar una
-  generación es `rm -rf salidas/<gen>`, sin huérfanos. La escena está
-  versionada (excepción en `.gitignore`). Referencias de estilo y estructura:
-  `references/escenas/` (`ejemplo_568b.py`, `dispositivos_conexionado.py`,
-  `condicionales_operadores.py`).
+  generación es `rm -rf salidas/<gen>`, sin huérfanos. La escena y los
+  documentos fuente están versionados (excepciones en `.gitignore`).
+  `entradas/` raíz es SOLO zona de descarga: al iniciar la generación, sus
+  documentos se mueven (`git mv`) a `salidas/<gen>/entradas/`. Referencias de
+  estilo y estructura: `references/escenas/` (`ejemplo_568b.py`,
+  `dispositivos_conexionado.py`, `condicionales_operadores.py`).
 - `references/` — reglas y guiones reutilizables (ver `REPLICA-VIDEO-EDUCATIVO.md`).
 
 ## Flujo resumido

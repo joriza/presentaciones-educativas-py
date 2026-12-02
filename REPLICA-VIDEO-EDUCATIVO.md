@@ -5,11 +5,14 @@ narración en español y diagrama interactivo archify. El tema puede ser libre
 o derivar de un documento aportado en `entradas/`.
 
 > **Convención de este proyecto:** TODOS los artefactos de una generación
-> (escena, media Manim, narraciones, spec archify, HTML archify, venvs
-> one-off) viven dentro de su carpeta **`salidas/<gen>/`** — la generación es
-> autocontenida: borrarla es `rm -rf salidas/<gen>`, sin huérfanos. La escena
-> (`salidas/<gen>/escenas/<tema>.py`) está versionada (excepción en
-> `.gitignore`). Las referencias de estilo/estructura viven en
+> (escena, documentos fuente, media Manim, narraciones, spec archify, HTML
+> archify, venvs one-off) viven dentro de su carpeta **`salidas/<gen>/`** — la
+> generación es autocontenida: borrarla es `rm -rf salidas/<gen>`, sin
+> huérfanos. La escena (`salidas/<gen>/escenas/<tema>.py`) y los documentos
+> fuente (`salidas/<gen>/entradas/`) están versionados (excepciones en
+> `.gitignore`). `entradas/` raíz es SOLO zona de descarga: al iniciar la
+> generación, sus documentos se mueven (`git mv`) dentro de la carpeta de la
+> generación. Las referencias de estilo/estructura viven en
 > `references/escenas/`.
 
 ## Estructura de `salidas/` por tema
@@ -53,8 +56,9 @@ audios parciales y pista mezclada, reportes visual-check, media de Manim
 Tabla de escenas con contenido y duración estimada, tiempo total del video,
 tiempo estimado de trabajo, y los dos entregables. Esperar conformidad.
 
-Si el tema viene de un documento aportado, extraer primero el contenido y
-basar el guion estrictamente en él; no extrapolar.
+Si el tema viene de un documento aportado (en `entradas/` raíz como zona de
+descarga), MOVERLO PRIMERO con `git mv` a `salidas/<gen>/entradas/` y basar el
+guion estrictamente en él; no extrapolar.
 
 ## Paso 2 — Scene de Manim
 

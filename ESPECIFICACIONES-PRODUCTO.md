@@ -12,7 +12,9 @@ agrega aquí con fecha.
   1. **Tema libre:** el usuario nombra el tema y se genera la presentación con
      conocimiento del dominio (acordar alcance si hace falta).
   2. **Basado en documentos:** el usuario aporta uno o varios documentos en
-     `entradas/`; el guion se basa estrictamente en ellos, sin extrapolar.
+     `entradas/` raíz (solo zona de descarga); al iniciar la generación se
+     mueven con `git mv` a `salidas/<gen>/entradas/` (autocontención); el
+     guion se basa estrictamente en ellos, sin extrapolar.
 
 ## Entregables
 
@@ -62,8 +64,9 @@ agrega aquí con fecha.
 
 ## Convenciones de salida y flujo (2025-11-30)
 
-- `salidas/` va en `.gitignore` (excepción: las escenas co-locadas
-  `salidas/<gen>/escenas/*.py` sí se versionan).
+- `salidas/` va en `.gitignore` (excepciones: las escenas co-locadas
+  `salidas/<gen>/escenas/*.py` y los documentos fuente co-locados
+  `salidas/<gen>/entradas/*` sí se versionan).
 - **Borrado de una generación:** `rm -rf salidas/<gen>`. La carpeta es
   autocontenida (entrega + escena + media Manim + venvs/scripts one-off);
   no quedan huérfanos. Si la escena versionada hiciera falta de nuevo, se
