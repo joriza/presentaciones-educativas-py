@@ -79,6 +79,25 @@ agrega aquí con fecha.
   distintas (si el tema se repite, sufijo `-2`, fecha, o el usuario elige).
 - **Todos los videos contienen audio**: no hace falta decirlo en el pedido ni
   en el nombre del archivo. El video final se llama `<tema>.mp4`.
+- **Estructura híbrida (2026-12-02, refactor):** el código compartido vive
+  versionado fuera de `salidas/`:
+  - `core/` — paquete base de las escenas: constantes de diseño
+    (`core/diseno.py`: paleta, tipografía, márgenes) y componentes visuales
+    Manim reutilizables (`core/componentes.py`: `chip`, `packet`, `MarkTime`,
+    `title_card`, `section_header`, `synth_rule`). Las escenas nuevas
+    importan desde aquí (plantilla: `references/plantilla_escena.py`) y
+    definen solo la estructura narrativa y los colores semánticos del tema.
+  - `core/tts_base.py` — base del pipeline de audio: voz, cadena DSP
+    «Locutor», glosario de pronunciación base y parser del guion.
+  - `scripts/` — pipeline determinista parametrizable por generación:
+    `scripts/generar_tts.py --gen salidas/<gen>` (TTS medido; glosario extra
+    del tema en `<gen>/glosario.py`), `scripts/mezclar.py --gen ... --tema ...`
+    (ventanas MARK, mezcla, mux y volumedetect) y
+    `scripts/limpiar_huerfanos.py` (purga de temporales; dry-run por defecto,
+    eliminación solo con `--apply`).
+  - Las entregas anteriores en `salidas/` NO se reescriben: quedan
+    autocontenidas tal como se generaron; solo las generaciones nuevas
+    usan `core/` y `scripts/`.
 - En `salidas/` solo se conservan los archivos estrictamente necesarios
   (video final, guion de narración y la sub-carpeta archify). Los temporales
   (fotogramas de verificación, audios parciales, pista mezclada, reportes

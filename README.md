@@ -11,10 +11,23 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
 
 ## Convenciones
 
+- **Estructura híbrida:** el código compartido y el pipeline determinista
+  viven versionados en el proyecto (`core/` y `scripts/`); cada carpeta de
+  `salidas/<gen>/` guarda solo los artefactos del tema. Las escenas nuevas
+  importan desde `core/` (ver `references/plantilla_escena.py`) y el audio
+  se genera con los scripts parametrizables, sin duplicar código por
+  presentación. Detalle en `ESPECIFICACIONES-PRODUCTO.md`.
 - **Única carpeta de salida:** `salidas/` (en `.gitignore`) — TODO artefacto
   generado va ahí, en **una subcarpeta por generación** (aunque el tema se
   repita). Solo se conservan los archivos estrictamente necesarios; los
-  temporales se eliminan al cerrar la entrega.
+  temporales se eliminan al cerrar la entrega
+  (`python scripts/limpiar_huerfanos.py`, dry-run por defecto, `--apply`
+  para eliminar).
+- **Pipeline de audio compartido:** TTS medido con
+  `python scripts/generar_tts.py --gen salidas/<gen>` (glosario base en
+  `core/tts_base.py` + glosario opcional del tema en `<gen>/glosario.py`);
+  mezcla y mux con `python scripts/mezclar.py --gen salidas/<gen>
+  --tema <tema>` (lee `marks.log` y `tts_medicion.json` de la generación).
 - **Todo video lleva audio** (voz por defecto `es-AR-TomasNeural`); el final
   se llama `<tema>.mp4` (sin prefijo). Sin carpeta `audio/` en la entrega;
   **archify como sub-carpeta `archify/`** dentro de cada presentación.
@@ -70,11 +83,14 @@ Ver la receta completa en **[REPLICA-VIDEO-EDUCATIVO.md](REPLICA-VIDEO-EDUCATIVO
 Versión corta:
 
 1. Presentar plan (tabla de escenas + duraciones estimadas) y esperar conformidad.
-2. Escribir la scene en `salidas/<gen>/escenas/<tema>.py`, renderizar
-   `manim -r 854,480 --fps 30 --media_dir salidas/<gen>/.manim_media`,
+2. Escribir la escena en `salidas/<gen>/escenas/<tema>.py` **importando los
+   componentes de `core/`** (plantilla: `references/plantilla_escena.py`),
+   renderizar `manim -r 854,480 --fps 30
+   --media_dir salidas/<gen>/.manim_media ... 2> salidas/<gen>/marks.log`,
    verificar fotogramas, corregir, re-renderizar.
-3. Medir tiempos por sección (dry-run instrumentado), narrar con edge-tts
-   (`es-AR-ElenaNeural` / `es-AR-TomasNeural`), mezclar y mux.
+3. Medir tiempos por sección (dry-run instrumentado), narrar con
+   `python scripts/generar_tts.py --gen salidas/<gen>`, mezclar y mux con
+   `python scripts/mezclar.py --gen salidas/<gen> --tema <tema>`.
 4. Autor JSON archify en `salidas/<gen>/archify/`, validar 9/9 showcase,
    `deliver` el HTML en la misma sub-carpeta, `visual-check` en 4 viewports.
 
