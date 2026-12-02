@@ -129,7 +129,7 @@ class ModeloOsi(Scene):
         self.play(Write(intro1))
         self.play(Write(intro2))
         self.play(Write(intro3))
-        self.wait(10.0)
+        self.wait(12.5)
         self.play(FadeOut(VGroup(h, intro1, intro2, intro3)))
 
         # ---------- 3. La pila de 7 capas (7 → 1) ----------
@@ -141,7 +141,7 @@ class ModeloOsi(Scene):
         note = Text("Abajo: lo físico (cables y señales) · Arriba: lo que ve el usuario",
                     font_size=22, color=GREY_A).to_edge(DOWN, buff=0.4)
         self.play(Write(note))
-        self.wait(14.0)
+        self.wait(25.0)
         self.play(FadeOut(VGroup(h, stack, note)))
 
         # ---------- 4. Encapsulación: PDU por capa ----------
@@ -165,7 +165,7 @@ class ModeloOsi(Scene):
         note = Text("Cada capa agrega SU encabezado: el PDU cambia de nombre",
                     font_size=22, color=WHITE).to_edge(DOWN, buff=0.4)
         self.play(Write(note))
-        self.wait(14.0)
+        self.wait(20.5)
         self.play(FadeOut(VGroup(h, stack, arrows, pdus, note)))
 
         # ---------- 5. Detalle: capa 1 y capa 2 ----------
@@ -186,7 +186,7 @@ class ModeloOsi(Scene):
         self.play(FadeIn(g1, shift=RIGHT * 0.3))
         self.play(FadeIn(g2, shift=RIGHT * 0.3))
         rule = self.synth_rule("Capa 1 mueve bits · Capa 2 entrega tramas en el mismo segmento")
-        self.wait(12.0)
+        self.wait(19.0)
         self.play(FadeOut(VGroup(h, g1, g2, rule)))
 
         # ---------- 6. Detalle: capa 3 y capa 4 ----------
@@ -207,7 +207,7 @@ class ModeloOsi(Scene):
         self.play(FadeIn(g3, shift=RIGHT * 0.3))
         self.play(FadeIn(g4, shift=RIGHT * 0.3))
         rule = self.synth_rule("Capa 3 cruza redes (IP) · Capa 4 confía o velocidad (TCP/UDP)")
-        self.wait(12.0)
+        self.wait(20.5)
         self.play(FadeOut(VGroup(h, g3, g4, rule)))
 
         # ---------- 7. Detalle: capas 5, 6 y 7 ----------
@@ -227,7 +227,7 @@ class ModeloOsi(Scene):
         self.play(FadeIn(rows[1], shift=RIGHT * 0.3))
         self.play(FadeIn(rows[2], shift=RIGHT * 0.3))
         rule = self.synth_rule("Las 3 superiores viven en el software del extremo")
-        self.wait(12.0)
+        self.wait(21.5)
         self.play(FadeOut(VGroup(h, VGroup(*rows, rule))))
 
         # ---------- 8. OSI vs TCP/IP ----------
@@ -258,7 +258,7 @@ class ModeloOsi(Scene):
         note = Text("TCP/IP es el que se usa en la práctica; OSI es el mapa de referencia",
                     font_size=22, color=GREY_A).to_edge(DOWN, buff=0.4)
         self.play(Write(note))
-        self.wait(13.0)
+        self.wait(20.0)
         self.play(FadeOut(VGroup(h, osi_label, osi, tcp_label, tcp, note)))
 
         # ---------- 9. Quiz (3 preguntas) ----------
@@ -302,6 +302,6 @@ class ModeloOsi(Scene):
             Text("TCP/IP es el mapa que se usa en la práctica", font_size=28, color=GREEN),
         ).arrange(DOWN, buff=0.4).move_to(ORIGIN)
         self.play(LaggedStart(*[Write(t2) for t2 in lines], lag_ratio=0.35))
-        self.wait(11.0)
+        self.wait(17.5)
         self.play(FadeOut(lines))
         self.wait(0.5)
