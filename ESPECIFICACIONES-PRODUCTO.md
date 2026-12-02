@@ -40,6 +40,18 @@ agrega aquí con fecha.
 - Tono **relajado pero con rigor académico**: explicación clara y progresiva,
   sin informalidad que degrade el contenido ni rigidez que lo haga pesado.
 - Idioma: español (contenido y narración).
+- **Dos estilos visuales invocables (2026-12-02):**
+  - **`estilo: esquema`** — predominio de diagramas: bloques, enlaces,
+    topologías, mapas de campos, flujos (referencia:
+    `escenas/dispositivos_conexionado.py`). Para temas estructurales:
+    redes, arquitecturas, protocolos, relaciones.
+  - **`estilo: lección`** — predominio de bloques de código y tarjetas de
+    texto (referencia: la serie Python desde
+    `escenas/condicionales_operadores.py`). Para enseñanza de sintaxis y
+    ejemplos ejecutables.
+  - Si el pedido no indica estilo, el agente elige según el tema
+    (estructural → esquema; sintaxis → lección) y puede mezclar secciones
+    de ambos. El estilo elegido se declara en el plan de escenas.
 
 ## Principio de implementación
 
@@ -55,11 +67,17 @@ agrega aquí con fecha.
   pedidos del mismo tema: nunca se mezclan resultados de generaciones
   distintas (si el tema se repite, sufijo `-2`, fecha, o el usuario elige).
 - **Todos los videos contienen audio**: no hace falta decirlo en el pedido ni
-  en el nombre del archivo. El video final se llama `video_<tema>.mp4`.
+  en el nombre del archivo. El video final se llama `<tema>.mp4`.
 - En `salidas/` solo se conservan los archivos estrictamente necesarios
-  (video final, HTML archify, spec JSON y guion de narración). Los
-  temporales (fotogramas de verificación, audios parciales, pista mezclada,
-  reportes visual-check, media de Manim) se eliminan al cerrar la entrega.
+  (video final, guion de narración y la sub-carpeta archify). Los temporales
+  (fotogramas de verificación, audios parciales, pista mezclada, reportes
+  visual-check, media de Manim) se eliminan al cerrar la entrega.
+- **Estructura de entrega (2026-12-02):** dentro de cada carpeta de
+  generación, el video se llama `<tema>.mp4` (sin prefijo `video_`); **no se
+  conserva carpeta `audio/`** — los parciales sN.mp3 se eliminan al cerrar;
+  **archify vive como sub-carpeta `archify/`** dentro de la carpeta de la
+  presentación (con su spec JSON y el HTML). Estructura final:
+  `salidas/YYMMDD-HHMM-<tema>/<tema>.mp4` + `guion_narracion.md` + `archify/`.
 - **archify: siempre modo dark**, con el tipo de presentación que más se
   adecue al contenido y, en lo posible, interactivo (vistas guiadas, pan/zoom,
   trazado de rutas).
@@ -171,5 +189,10 @@ TTS y el documento conserva el término real.
   leve de medios-graves sobre el wav generado, o probar motor alternativo.
 - Receta y dependencias exactas del clonado: memoria del proyecto
   (`presentaciones-educativas-py-clonado-voz-xtts`) y `.venv-voz/`.
+- **CPU por defecto para XTTS (2026-12-02, decisión del usuario):** usar el
+  **50% de los núcleos de CPU** (`torch.set_num_threads(os.cpu_count() // 2)`).
+  El benchmark de hilos (topic `benchmark-hilos-xtts`) mostró meseta desde
+  4 hilos; 8 hilos (50% de 16) es el punto equilibrado por defecto: deja
+  núcleos libres para otras tareas sin sacrificar rendimiento medible.
 - Las muestras de voz van en `entradas/voz/`; el clonado es local (XTTS-v2,
   CPU), sin servicios externos.

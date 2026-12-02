@@ -16,9 +16,34 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   repita). Solo se conservan los archivos estrictamente necesarios; los
   temporales se eliminan al cerrar la entrega.
 - **Todo video lleva audio** (voz por defecto `es-AR-TomasNeural`); el final
-  se llama `video_<tema>.mp4`.
+  se llama `<tema>.mp4` (sin prefijo). Sin carpeta `audio/` en la entrega;
+  **archify como sub-carpeta `archify/`** dentro de cada presentación.
 - **archify siempre modo dark**, tipo de documento según el contenido,
   interactivo cuando se pueda.
+- **Catálogo de estilos visuales invocables** (detalle en
+  `ESPECIFICACIONES-PRODUCTO.md`). Definidos:
+  - `estilo: esquema` — predominio de diagramas: bloques, enlaces, topologías,
+    mapas de campos (referencia: `escenas/dispositivos_conexionado.py`);
+    para temas estructurales de redes/arquitectura.
+  - `estilo: lección` — predominio de bloques de código + tarjetas de texto
+    (referencia: la serie Python desde `escenas/condicionales_operadores.py`);
+    para enseñanza de sintaxis y ejemplos ejecutables.
+  En catálogo para usar según el tema (a definir en detalle cuando se usen
+  por primera vez):
+  - `estilo: cronologia` — línea de tiempo (evolución histórica de
+    tecnologías o protocolos).
+  - `estilo: comparativa` — columnas espejadas todo el video (TCP vs UDP,
+    IPv4 vs IPv6, X vs Y).
+  - `estilo: recorrido` — un caso concreto que avanza paso a paso (ej.: qué
+    pasa al escribir una URL), narrativa sobre estructura.
+  - `estilo: taller` — práctica guiada: ejercicio resuelto de a pasos, con
+    pausas para que el alumno lo intente.
+  - `estilo: quiz` — pregunta → pausa → respuesta, para repaso.
+  Se invocan en el pedido («estilo: X»); **regla vigente (2026-12-02):
+  estilo mixto por defecto** — combinar cualquiera de los estilos sección
+  por sección, usando siempre el que mejor se adapte a cada contenido. La
+  combinación elegida se declara en el plan de escenas (qué estilo usa cada
+  sección).
 - `entradas/` — material fuente aportado (PDF, apuntes). El guion se basa
   estrictamente en este material; si no hay documento, se acuerda con el
   usuario si se usa conocimiento público del dominio.

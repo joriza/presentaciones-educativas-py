@@ -17,6 +17,21 @@ término real. La sustitución se aplica por script antes de generar el audio.
 | input | in-pút (acento en la i) | "la función in-pút lee datos" |
 | enter | Énter (acento en la primera e) | "presioná Énter" |
 | ValueError | véliu éror (error con acento en la e) | "lanza un véliu éror" |
+| host / hosts | jost / josts (verificar por escucha; usado en E-redes 2026-12-02) | "doscientos cincuenta y cuatro josts útiles" |
+| broadcast | bródcast (verificar por escucha) | "la dirección de bródcast" |
+| byte | bait (verificar por escucha) | "ocho bits forman un bait" |
+| router | rrauter (verificar por escucha) | "el rrauter las traduce" |
+| NAT | nat (palabra, no N-A-T) | "el nat las traduce" |
+| TTL | ti-te-el | "el campo ti-te-el, time to live" |
+| MTU | e-me-tu | "su e-me-tu, el enlace" |
+| checksum | chécsom (verificar por escucha) | "el chécsom protege la cabecera" |
+| DSCP | de-ese-ce-pe | "los sistemas de-ese-ce-pe" |
+| flags | frágs (verificar por escucha) | "la flag don't fragment" |
+| TCP | te-ce-pe | "seis significa te-ce-pe" |
+| UDP | u-de-pe | "diecisiete significa u-de-pe" |
+| IPv4 / IPv6 | I P cuatro / I P seis | "I P cuatro, treinta y dos bits" |
+| IHL | I H L (letras sueltas) | "el I H L, longitud de cabecera" |
+| three-way handshake | tri-wei jándsheik (verificar por escucha) | "el tri-wei jándsheik, el apretón de manos" |
 
 ## Reglas para agregar entradas
 

@@ -11,12 +11,15 @@ o derivar de un documento aportado en `entradas/`.
 ## Estructura de `salidas/` por tema
 
 ```text
-salidas/YYMMDD-HHMM-<tema>/          # prefijo timestamp SOLO en el nombre de la carpeta (año a 2 dígitos, desde 2026-12-02)
-├── video_<tema>.mp4                  # ENTREGABLE 1 final (siempre con audio)
+salidas/YYMMDD-HHMM-<tema>/          # prefijo timestamp SOLO en el nombre de la carpeta (año a 2 dígitos)
+├── <tema>.mp4                        # ENTREGABLE 1 final (siempre con audio; sin prefijo video_)
 ├── guion_narracion.md                # guion de la locución (términos reales)
-├── <tema>.<tipo>.json                # spec archify (workflow, dataflow, etc.)
-└── <tema>.html                       # ENTREGABLE 2 final (modo dark; export WebM desde el visor)
+└── archify/                          # ENTREGABLE 2: sub-carpeta del diagrama explorable
+    ├── <tema>.<tipo>.json            # spec archify (workflow, dataflow, etc.)
+    └── <tema>.html                   # modo dark; export WebM desde el visor
 ```
+
+Los audios parciales TTS se eliminan al cerrar la entrega (desde 2026-12-02).
 
 Reglas vigentes (ver ESPECIFICACIONES-PRODUCTO.md):
 
@@ -135,7 +138,7 @@ basar el guion estrictamente en él; no extrapolar.
 5. Mux sin re-codificar el video:
 
    ```bash
-   ffmpeg -i Video.mp4 -i narracion.wav -c:v copy -c:a aac -b:a 128k -shortest video_<tema>_con_audio.mp4
+   ffmpeg -i Video.mp4 -i narracion.wav -c:v copy -c:a aac -b:a 128k -shortest <tema>.mp4
    ```
 
 6. Verificar: `volumedetect` (pico ≤ 0 dB) y duración del archivo final.
