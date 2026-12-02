@@ -23,10 +23,10 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
 - **Catálogo de estilos visuales invocables** (detalle en
   `ESPECIFICACIONES-PRODUCTO.md`). Definidos:
   - `estilo: esquema` — predominio de diagramas: bloques, enlaces, topologías,
-    mapas de campos (referencia: `escenas/dispositivos_conexionado.py`);
+    mapas de campos (referencia: `references/escenas/dispositivos_conexionado.py`);
     para temas estructurales de redes/arquitectura.
   - `estilo: lección` — predominio de bloques de código + tarjetas de texto
-    (referencia: la serie Python desde `escenas/condicionales_operadores.py`);
+    (referencia: la serie Python desde `references/escenas/condicionales_operadores.py`);
     para enseñanza de sintaxis y ejemplos ejecutables.
   En catálogo para usar según el tema (a definir en detalle cuando se usen
   por primera vez):
@@ -47,9 +47,13 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
 - `entradas/` — material fuente aportado (PDF, apuntes). El guion se basa
   estrictamente en este material; si no hay documento, se acuerda con el
   usuario si se usa conocimiento público del dominio.
-- `escenas/` — scenes de Manim por tema (`<tema>.py`). `ejemplo_568b.py` es la
-  referencia de estructura que funcionó (secciones separadas, layout vertical,
-  secciones con header → contenido → síntesis → FadeOut).
+- **Salidas autocontenidas:** cada generación vive íntegramente en
+  `salidas/<gen>/` — escena (`escenas/<tema>.py` dentro de la carpeta), media
+  Manim (`.manim_media/`), venvs/scripts one-off y entregables. Borrar una
+  generación es `rm -rf salidas/<gen>`, sin huérfanos. La escena está
+  versionada (excepción en `.gitignore`). Referencias de estilo y estructura:
+  `references/escenas/` (`ejemplo_568b.py`, `dispositivos_conexionado.py`,
+  `condicionales_operadores.py`).
 - `references/` — reglas y guiones reutilizables (ver `REPLICA-VIDEO-EDUCATIVO.md`).
 
 ## Flujo resumido
@@ -58,7 +62,8 @@ Ver la receta completa en **[REPLICA-VIDEO-EDUCATIVO.md](REPLICA-VIDEO-EDUCATIVO
 Versión corta:
 
 1. Presentar plan (tabla de escenas + duraciones estimadas) y esperar conformidad.
-2. Escribir la scene en `escenas/`, renderizar `manim -r 854,480 --fps 30`,
+2. Escribir la scene en `salidas/<gen>/escenas/<tema>.py`, renderizar
+   `manim -r 854,480 --fps 30 --media_dir salidas/<gen>/.manim_media`,
    verificar fotogramas, corregir, re-renderizar.
 3. Medir tiempos por sección (dry-run instrumentado), narrar con edge-tts
    (`es-AR-ElenaNeural` / `es-AR-TomasNeural`), mezclar y mux.
@@ -70,7 +75,7 @@ Versión corta:
 - **Python 3.11+** — lenguaje base del pipeline (scripts de generación,
   TTS, mezcla y verificación).
 - **Manim 0.22** — motor de animación: genera el video educativo (480p30
-  por defecto) desde una scene por tema en `escenas/`.
+  por defecto) desde la scene de la generación en `salidas/<gen>/escenas/`.
 - **edge-tts** — voces neuronales de Microsoft (por defecto
   `es-AR-TomasNeural`, «Tomas Locutor»); sustituciones fonéticas
   deterministas vía `references/pronunciacion.md` (sin SSML).

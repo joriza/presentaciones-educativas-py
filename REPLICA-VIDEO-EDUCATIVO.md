@@ -4,9 +4,13 @@ Guía para replicar el flujo completo en este proyecto: video animado con Manim,
 narración en español y diagrama interactivo archify. El tema puede ser libre
 o derivar de un documento aportado en `entradas/`.
 
-> **Convención de este proyecto:** TODOS los artefactos generados (video,
-> narraciones, spec archify, HTML archify) van a la **única carpeta de salida
-> `salidas/`**. Las escenas de Manim viven en `escenas/`.
+> **Convención de este proyecto:** TODOS los artefactos de una generación
+> (escena, media Manim, narraciones, spec archify, HTML archify, venvs
+> one-off) viven dentro de su carpeta **`salidas/<gen>/`** — la generación es
+> autocontenida: borrarla es `rm -rf salidas/<gen>`, sin huérfanos. La escena
+> (`salidas/<gen>/escenas/<tema>.py`) está versionada (excepción en
+> `.gitignore`). Las referencias de estilo/estructura viven en
+> `references/escenas/`.
 
 ## Estructura de `salidas/` por tema
 
@@ -55,9 +59,9 @@ basar el guion estrictamente en él; no extrapolar.
 ## Paso 2 — Scene de Manim
 
 1. Verificar entorno: `python --version`, `pip show manim`, `ffmpeg -version`.
-2. Escribir la scene en `escenas/<tema>.py`, UNA clase `Scene` con todas las
+2. Escribir la scene en `salidas/<gen>/escenas/<tema>.py`, UNA clase `Scene` con todas las
    secciones separadas por `# ---------- N. Título ----------`. Usar
-   `escenas/ejemplo_568b.py` como referencia de estructura.
+   `references/escenas/ejemplo_568b.py` como referencia de estructura.
 3. Estructura por sección: encabezado amarillo arriba → contenido central →
    síntesis/regla abajo → `self.wait` → `FadeOut` de todo.
 4. Layouts que NO fallan: filas verticales (swatch + etiqueta a la derecha);
@@ -65,7 +69,8 @@ basar el guion estrictamente en él; no extrapolar.
 5. Render 480p30:
 
    ```bash
-   cd escenas && manim -r 854,480 --fps 30 <tema>.py <Clase>
+   manim -r 854,480 --fps 30 --media_dir salidas/<gen>/.manim_media \
+        salidas/<gen>/escenas/<tema>.py <Clase>
    ```
 
 6. **Verificación visual obligatoria:** extraer fotogramas y mirarlos:

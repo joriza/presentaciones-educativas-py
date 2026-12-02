@@ -43,11 +43,11 @@ agrega aquí con fecha.
 - **Dos estilos visuales invocables (2026-12-02):**
   - **`estilo: esquema`** — predominio de diagramas: bloques, enlaces,
     topologías, mapas de campos, flujos (referencia:
-    `escenas/dispositivos_conexionado.py`). Para temas estructurales:
+    `references/escenas/dispositivos_conexionado.py`). Para temas estructurales:
     redes, arquitecturas, protocolos, relaciones.
   - **`estilo: lección`** — predominio de bloques de código y tarjetas de
     texto (referencia: la serie Python desde
-    `escenas/condicionales_operadores.py`). Para enseñanza de sintaxis y
+    `references/escenas/condicionales_operadores.py`). Para enseñanza de sintaxis y
     ejemplos ejecutables.
   - Si el pedido no indica estilo, el agente elige según el tema
     (estructural → esquema; sintaxis → lección) y puede mezclar secciones
@@ -62,7 +62,12 @@ agrega aquí con fecha.
 
 ## Convenciones de salida y flujo (2025-11-30)
 
-- `salidas/` va en `.gitignore`: no se versiona.
+- `salidas/` va en `.gitignore` (excepción: las escenas co-locadas
+  `salidas/<gen>/escenas/*.py` sí se versionan).
+- **Borrado de una generación:** `rm -rf salidas/<gen>`. La carpeta es
+  autocontenida (entrega + escena + media Manim + venvs/scripts one-off);
+  no quedan huérfanos. Si la escena versionada hiciera falta de nuevo, se
+  recupera del historial git.
 - **Una subcarpeta por generación** dentro de `salidas/`, aunque sean dos
   pedidos del mismo tema: nunca se mezclan resultados de generaciones
   distintas (si el tema se repite, sufijo `-2`, fecha, o el usuario elige).
@@ -136,8 +141,8 @@ TTS y el documento conserva el término real.
   real del lenguaje**: es parte de la sintaxis, no un detalle estético.
 - Manim `Text` (Pango) **recorta los espacios iniciales**: la vía determinista
   es convertir la indentación inicial a **espacios duros** (U+00A0) dentro del
-  helper `code_block` (implementado en `escenas/condicionales_operadores.py`;
-  copiar el helper actualizado en escenas nuevas).
+  helper `code_block` (implementado en `references/escenas/condicionales_operadores.py`;
+  copiar el helper actualizado en escenas nuevas de cada generación).
 - Verificar la indentación en los fotogramas de las secciones con código
   anidado (if/while/try) antes de dar por limpio el render.
 
