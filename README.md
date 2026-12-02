@@ -25,8 +25,12 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   para eliminar).
 - **Medición de consumo:** `python scripts/medir_consumo.py` (tokens,
   costo y duración por sesión de pi; `--por-gen` atribuye por presentación;
-  marca disparos > 2× la mediana). La atribución por gen es aproximada:
-  cuenta la sesión completa para cada `salidas/<gen>` mencionada en ella.
+  marca disparos > 2× la mediana). **Regla permanente:** al cerrar cada
+  presentación, ejecutar `--registrar <gen>`, informar tiempo/tokens/costo
+  por pantalla y avisar si hay disparo; el registro histórico queda en
+  `registro-consumo.md` (raíz, versionado). La atribución por gen es
+  aproximada: cuenta la sesión completa para cada `salidas/<gen>`
+  mencionada en ella.
 - **Pipeline de audio compartido:** TTS medido con
   `python scripts/generar_tts.py --gen salidas/<gen>` (glosario base en
   `core/tts_base.py` + glosario opcional del tema en `<gen>/glosario.py`);

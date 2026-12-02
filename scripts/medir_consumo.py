@@ -16,6 +16,10 @@ Uso:
     python scripts/medir_consumo.py                 # resumen por sesión
     python scripts/medir_consumo.py --por-gen       # resumen por presentación
     python scripts/medir_consumo.py --umbral 1.5    # otro factor de disparo
+    python scripts/medir_consumo.py --registrar 261203-1000-tema
+        # cierra una presentación: imprime su consumo, avisa si se dispara
+        # (> 2× mediana) y agrega la fila al registro permanente
+        # registro-consumo.md en la raíz del proyecto (versionado)
 """
 
 from __future__ import annotations
@@ -25,7 +29,7 @@ import json
 import re
 import statistics
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 PROYECTO = Path(__file__).resolve().parent.parent
@@ -106,6 +110,52 @@ def cargar_sesion(archivo: Path) -> dict | None:
     }
 
 
+def cerrar_gen(gen: str, sesiones: list[dict], mediana_costo: float,
+               mediana_tiempo: float, umbral_costo: float,
+               umbral_tiempo: float) -> int:
+    """Cierre de una presentación: reporte en pantalla, aviso de disparo y fila
+    en el registro permanente registro-consumo.md."""
+    coincidentes = [s for s in sesiones if re.search(re.escape(gen), s["texto"])]
+    if not coincidentes:
+        print(f"ERROR: ninguna sesión menciona «{gen}» (¿nombre exacto de salidas/<gen>?)",
+              file=sys.stderr)
+        return 1
+    tokens = sum(s["total_tokens"] for s in coincidentes)
+    costo = sum(s["costo"] for s in coincidentes)
+    segundos = sum(s["segundos"] for s in coincidentes)
+    disparos = []
+    if costo > umbral_costo:
+        disparos.append(f"COSTO {costo:.2f} US$ > 2× mediana ({mediana_costo:.2f} US$)")
+    if segundos > umbral_tiempo:
+        disparos.append(f"TIEMPO {horas(segundos)} > 2× mediana ({horas(mediana_tiempo)})")
+    print(f"\n=== CIERRE {gen} ===")
+    print(f"sesiones: {len(coincidentes)}  tokens: {tokens:,d}  "
+          f"costo: US$ {costo:.2f}  tiempo acumulado: {horas(segundos)}")
+    if disparos:
+        for d in disparos:
+            print(f"⚠ DISPARO: {d}")
+    else:
+        print("sin disparos (dentro de 2× la mediana histórica)")
+
+    registro = PROYECTO / "registro-consumo.md"
+    fecha = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    fila = (f"| {fecha} | {gen} | {len(coincidentes)} | {tokens:,d} | "
+            f"{costo:.2f} | {horas(segundos)} | {'⚠ ' + '; '.join(disparos) if disparos else 'OK'} |\n")
+    if not registro.exists():
+        registro.write_text(
+            "# Registro de consumo por presentación\n\n"
+            "Agregado por `scripts/medir_consumo.py --registrar <gen>` al cerrar "
+            "cada presentación. Disparo = costo o tiempo > 2× la mediana histórica "
+            "de las sesiones del proyecto al momento del cierre.\n\n"
+            "| cierre | generación | sesiones | tokens | US$ | tiempo | estado |\n"
+            "|---|---|---|---|---|---|---|\n",
+            encoding="utf-8")
+    with registro.open("a", encoding="utf-8") as fh:
+        fh.write(fila)
+    print(f"registrado en {registro.name}")
+    return 0
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
@@ -118,6 +168,9 @@ def main() -> int:
     parser.add_argument("--umbral", type=float, default=2.0,
                         help="factor sobre la mediana para marcar disparo (default 2.0)")
     parser.add_argument("--sesiones-dir", type=Path, default=SESIONES_DIR)
+    parser.add_argument("--registrar", metavar="GEN",
+                        help="cerrar una presentación: reportar, avisar disparos "
+                             "y agregar la fila a registro-consumo.md")
     args = parser.parse_args()
 
     if not args.sesiones_dir.is_dir():
@@ -137,6 +190,10 @@ def main() -> int:
     mediana_tiempo = statistics.median(s["segundos"] for s in sesiones)
     umbral_costo = mediana_costo * args.umbral
     umbral_tiempo = mediana_tiempo * args.umbral
+
+    if args.registrar:
+        return cerrar_gen(args.registrar, sesiones, mediana_costo, mediana_tiempo,
+                          umbral_costo, umbral_tiempo)
 
     print(f"{'inicio':17s} {'dur':>5s} {'msgs':>5s} {'tokens':>10s} {'in':>9s} "
           f"{'out':>7s} {'cache':>10s} {'US$':>8s}  modelos / disparo")
