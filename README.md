@@ -72,8 +72,8 @@ Versión corta:
    verificar fotogramas, corregir, re-renderizar.
 3. Medir tiempos por sección (dry-run instrumentado), narrar con edge-tts
    (`es-AR-ElenaNeural` / `es-AR-TomasNeural`), mezclar y mux.
-4. Autor JSON archify en `salidas/`, validar 9/9 showcase, `deliver` el HTML
-   en `salidas/`, `visual-check` en 4 viewports.
+4. Autor JSON archify en `salidas/<gen>/archify/`, validar 9/9 showcase,
+   `deliver` el HTML en la misma sub-carpeta, `visual-check` en 4 viewports.
 
 ## Stack tecnológico
 

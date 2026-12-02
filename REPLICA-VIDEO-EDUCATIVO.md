@@ -21,12 +21,16 @@ o derivar de un documento aportado en `entradas/`.
 salidas/YYMMDD-HHMM-<tema>/          # prefijo timestamp SOLO en el nombre de la carpeta (año a 2 dígitos)
 ├── <tema>.mp4                        # ENTREGABLE 1 final (siempre con audio; sin prefijo video_)
 ├── guion_narracion.md                # guion de la locución (términos reales)
+├── escenas/<tema>.py                 # scene Manim (VERSIONADA; única excepción al ignore)
+├── entradas/                         # documentos fuente aportados (SIN versionar)
+├── .manim_media/                     # media Manim (temp, muere con la salida)
 └── archify/                          # ENTREGABLE 2: sub-carpeta del diagrama explorable
     ├── <tema>.<tipo>.json            # spec archify (workflow, dataflow, etc.)
     └── <tema>.html                   # modo dark; export WebM desde el visor
 ```
 
-Los audios parciales TTS se eliminan al cerrar la entrega (desde 2026-12-02).
+La generación es AUTOCONTENIDA: borrarla es `rm -rf salidas/<gen>`, sin
+huérfanos (los documentos fuente mueren con ella — decisión 2026-12-02).
 
 Reglas vigentes (ver ESPECIFICACIONES-PRODUCTO.md):
 
@@ -40,8 +44,8 @@ Reglas vigentes (ver ESPECIFICACIONES-PRODUCTO.md):
 - Repo remoto: `https://github.com/joriza/presentaciones-educativas-py.git`.
 
 Al cerrar la entrega eliminar los temporales: fotogramas de verificación,
-audios parciales y pista mezclada, reportes visual-check, media de Manim
-(`salidas/.manim_media`). `salidas/` va en `.gitignore`.
+audios parciales y pista mezclada, reportes visual-check. La media de Manim
+vive en `salidas/<gen>/.manim_media` y muere con la carpeta.
 
 ## Parámetros acordados
 
@@ -112,7 +116,8 @@ y muere con la salida (decisión del usuario 2026-12-02).
    ```
 
 2. Ventana disponible de cada sección = inicio de la siguiente − inicio propio.
-3. Generar las locuciones en `salidas/<tema>/audio/`:
+3. Generar las locuciones en el directorio temp del sistema (NO en el repo;
+   sin carpeta `audio/` en la entrega, desde 2026-12-02):
 
    ```bash
    edge-tts --voice es-AR-ElenaNeural --rate=-4% --text "..." --write-media sN.mp3
@@ -125,9 +130,9 @@ y muere con la salida (decisión del usuario 2026-12-02).
      tilde: sin ella o sin silabeo, el motor lo pronuncia agudo).
    - **Evidencia obligatoria**: imprimir los primeros 200 caracteres del texto
      TTS de cada sección para probar que las sustituciones llegaron al motor.
-   - **Parciales conservados**: dejar `audio/sN.mp3` junto al video final para
-     que el usuario pueda evaluar la pronunciación por sección (excepción a la
-     limpieza; sí eliminar `audio/narracion.wav`, fotogramas y visual-check).
+   - **Parciales NO conservados**: los `sN.mp3` van a temp y se eliminan al
+     cerrar (convención 2026-12-02); eliminar también `narracion.wav`,
+     fotogramas y visual-check.
    - `--rate=+N%` para acelerar cuando el texto no entra; medir con
      `ffprobe -v error -show_entries format=duration -of csv=p=0 sN.mp3`.
    - Preferir acortar el texto antes que acelerar demasiado; tolerancia
@@ -159,9 +164,9 @@ Skill: `C:\Users\USER\.pi\agent\skills\archify\SKILL.md`.
 
 1. Elegir tipo: `architecture` / `workflow` / `sequence` / `dataflow` / `lifecycle`.
 2. Leer solo el schema del tipo + `schemas/common.schema.json` + UN ejemplo.
-3. Escribir el candidato en `salidas/<tema>/<tema>.workflow.json`
+3. Escribir el candidato en `salidas/<gen>/<tema>.workflow.json`
    (`schema_version: 2` para workflows nuevos, `meta.quality_profile: "showcase"`,
-   `meta.output` apuntando al HTML en `salidas/<tema>/`, máximo 12 nodos).
+   `meta.output` apuntando al HTML en `salidas/<gen>/`, máximo 12 nodos).
 4. Validar y corregir en bucle hasta 9/9 checks:
 
    ```bash
