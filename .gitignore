@@ -7,3 +7,6 @@ salidas/
 .venv-voz/
 .venv-bench/
 entradas/voz/
+
+# seguimiento interno de trabajo (ODD): no versionar
+odd/
