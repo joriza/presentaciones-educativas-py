@@ -1,0 +1,234 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Pipeline de generación de presentaciones educativas",
+    "quality_profile": "showcase",
+    "output": "references/archify/pipeline.html",
+    "views": [
+      {
+        "id": "flujo-completo",
+        "label": "Flujo completo",
+        "focus": [
+          "plan",
+          "escena",
+          "tts",
+          "waits",
+          "render",
+          "mezcla",
+          "limpieza"
+        ],
+        "note": "Camino principal de una generación, de la planificación al cierre"
+      },
+      {
+        "id": "video",
+        "label": "Video Manim",
+        "focus": [
+          "escena",
+          "waits",
+          "render"
+        ],
+        "note": "Escena versionada en salidas/<gen>/escenas/, render único con media local"
+      },
+      {
+        "id": "audio",
+        "label": "Audio y postproducción",
+        "focus": [
+          "tts",
+          "mezcla"
+        ],
+        "note": "TTS con glosario, cadena DSP por sección y verificación de volumen"
+      },
+      {
+        "id": "autocontencion",
+        "label": "Autocontención",
+        "focus": [
+          "fuente",
+          "limpieza"
+        ],
+        "note": "Todo vive en salidas/<gen>/; borrar la generación es rm -rf sin huérfanos"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "generacion",
+      "label": "Generación (camino principal)"
+    },
+    {
+      "id": "complementos",
+      "label": "Complementos"
+    },
+    {
+      "id": "cierre",
+      "label": "Cierre"
+    }
+  ],
+  "mainPath": [
+    "plan",
+    "escena",
+    "tts",
+    "waits",
+    "render",
+    "mezcla",
+    "limpieza"
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "lane": "generacion",
+      "col": 0,
+      "type": "backend",
+      "width": 128,
+      "label": "Plan de escenas",
+      "sublabel": "conformidad del usuario"
+    },
+    {
+      "id": "escena",
+      "lane": "generacion",
+      "col": 1,
+      "type": "backend",
+      "width": 128,
+      "label": "Scene Manim",
+      "sublabel": "dry-run MARK",
+      "tag": "versionada"
+    },
+    {
+      "id": "tts",
+      "lane": "generacion",
+      "col": 2,
+      "type": "external",
+      "width": 128,
+      "label": "TTS edge-tts",
+      "sublabel": "Tomas + glosario"
+    },
+    {
+      "id": "waits",
+      "lane": "generacion",
+      "col": 3,
+      "type": "backend",
+      "width": 128,
+      "label": "Waits definitivos",
+      "sublabel": "locución real + 1.5 s"
+    },
+    {
+      "id": "render",
+      "lane": "generacion",
+      "col": 4,
+      "type": "backend",
+      "width": 128,
+      "label": "Render único",
+      "sublabel": "480p30, media local"
+    },
+    {
+      "id": "mezcla",
+      "lane": "generacion",
+      "col": 5,
+      "type": "backend",
+      "width": 140,
+      "label": "Mezcla + mux",
+      "sublabel": "DSP; pico ≤ −0,9 dB"
+    },
+    {
+      "id": "fuente",
+      "lane": "complementos",
+      "col": 1,
+      "type": "database",
+      "width": 128,
+      "label": "Fuente del tema",
+      "sublabel": "muere con la salida",
+      "tag": "sin versionar"
+    },
+    {
+      "id": "archify",
+      "lane": "complementos",
+      "col": 3,
+      "type": "frontend",
+      "width": 128,
+      "label": "Diagrama archify",
+      "sublabel": "9/9 + visual-check"
+    },
+    {
+      "id": "limpieza",
+      "lane": "cierre",
+      "col": 5,
+      "type": "backend",
+      "width": 128,
+      "label": "Cierre de entrega",
+      "sublabel": "rm -rf = borrado total"
+    }
+  ],
+  "edges": [
+    {
+      "from": "plan",
+      "to": "escena",
+      "role": "main",
+      "label": "tema aprobado"
+    },
+    {
+      "from": "escena",
+      "to": "tts",
+      "role": "main",
+      "label": "marcas MARK"
+    },
+    {
+      "from": "tts",
+      "to": "waits",
+      "role": "main",
+      "label": "duraciones reales"
+    },
+    {
+      "from": "waits",
+      "to": "render",
+      "role": "main"
+    },
+    {
+      "from": "render",
+      "to": "mezcla",
+      "role": "main"
+    },
+    {
+      "from": "mezcla",
+      "to": "limpieza",
+      "role": "main",
+      "label": "video verificado"
+    },
+    {
+      "from": "fuente",
+      "to": "escena",
+      "role": "branch",
+      "label": "guion desde fuente"
+    },
+    {
+      "from": "escena",
+      "to": "archify",
+      "role": "async",
+      "label": "en paralelo"
+    },
+    {
+      "from": "archify",
+      "to": "limpieza",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Estándares fijados (2026-12-02)",
+      "items": [
+        "Orden: dry-run MARK → TTS y medición → waits definitivos → UN render",
+        "Cadena DSP por sección + amix volume=1.3 + alimiter 0.87",
+        "Verificar volumedetect sobre el MP4 final, nunca sobre el WAV"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Autocontención",
+      "items": [
+        "Escena versionada en salidas/<gen>/escenas/ (única excepción al ignore)",
+        "Documentos fuente y media mueren con la generación",
+        "Borrar una generación = rm -rf salidas/<gen>, sin huérfanos"
+      ]
+    }
+  ]
+}

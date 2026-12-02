@@ -20,6 +20,9 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   **archify como sub-carpeta `archify/`** dentro de cada presentación.
 - **archify siempre modo dark**, tipo de documento según el contenido,
   interactivo cuando se pueda.
+- **Diagrama del pipeline:** `references/archify/pipeline.html` — workflow
+  interactivo (modo dark) de todo el flujo de generación, con vistas guiadas
+  y los estándares fijados; fuente editable en `pipeline.workflow.json`.
 - **Catálogo de estilos visuales invocables** (detalle en
   `ESPECIFICACIONES-PRODUCTO.md`). Definidos:
   - `estilo: esquema` — predominio de diagramas: bloques, enlaces, topologías,
