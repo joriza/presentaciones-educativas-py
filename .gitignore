@@ -2,3 +2,8 @@ media/
 __pycache__/
 *.pyc
 salidas/
+
+# venvs locales y muestras de voz personales (no versionar)
+.venv-voz/
+.venv-bench/
+entradas/voz/
