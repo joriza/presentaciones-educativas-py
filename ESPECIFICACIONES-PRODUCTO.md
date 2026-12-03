@@ -95,6 +95,13 @@ agrega aquí con fecha.
     (ventanas MARK, mezcla, mux y volumedetect) y
     `scripts/limpiar_huerfanos.py` (purga de temporales; dry-run por defecto,
     eliminación solo con `--apply`).
+- **Delegación a subagentes — regla permanente (2026-12-03):** realizar en
+  subagentes todo lo delegable del pipeline: revisión de fotogramas,
+  iteraciones de validación/deliver de archify, corridas del pipeline de
+  audio (generar_tts / mezclar), mediciones y actualizaciones de
+  documentación. El hilo principal se reserva para lo que requiere el
+  contexto acumulado (plan, guion, decisiones con el usuario). Delegar por
+  referencia al documento ODD de la tarea (Spec: odd/tasks/<tarea>.md).
 - **Medición de consumo — regla permanente (2026-12-02, corregida):** el
   registro mide LA TAREA, no la sesión. Al recibir el encargo de generar una
   presentación, ejecutar `python scripts/medir_consumo.py --iniciar <gen>`
