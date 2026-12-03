@@ -94,6 +94,15 @@ class SeguridadPuertos(Scene):
         self.wait(4.0)
         self.play(FadeOut(titulo))
 
+        # Carta de aviso silenciosa (obligatoria: REPLICA-VIDEO-EDUCATIVO.md)
+        aviso = Text("Este video es una síntesis del tema.\n"
+                     "No reemplaza el material didáctico ni las clases\n"
+                     "guiadas por el docente.",
+                     font_size=24, color=C_NEUTRO).move_to(ORIGIN)
+        self.play(FadeIn(aviso, shift=UP * 0.2))
+        self.wait(5.0)
+        self.play(FadeOut(aviso))
+
         # ---------------- S2: el problema de capa 2 ----------------
         h = section_header(self, "El problema de capa 2")
         sw = switch_icono().shift(LEFT * 2.5).shift(UP * 0.7)
