@@ -36,6 +36,15 @@ Las indicaciones vigentes del producto (voz, estilo, parámetros) viven en
   `core/tts_base.py` + glosario opcional del tema en `<gen>/glosario.py`);
   mezcla y mux con `python scripts/mezclar.py --gen salidas/<gen>
   --tema <tema>` (lee `marks.log` y `tts_medicion.json` de la generación).
+- **Delegación a subagentes (regla permanente 2026-12-03):** todo lo
+  delegable del pipeline va a subagentes (escenas, dry-run/TTS, render y
+  mezcla, archify, verificaciones, purga y mediciones); el hilo principal
+  retiene plan, guion, glosario y decisiones con el usuario. Los workers
+  corren en paralelo con superficies de edición disjuntas (ej.: `escenas/`
+  vs `archify/`).
+- **Sin «próximo tema» (2026-12-03):** el cierre de cada presentación NO
+  anuncia «Próximo tema: …» — no es fijo y puede cambiar dinámicamente.
+  Detalle en `ESPECIFICACIONES-PRODUCTO.md`.
 - **Todo video lleva audio** (voz por defecto `es-AR-TomasNeural`); el final
   se llama `<tema>.mp4` (sin prefijo). Sin carpeta `audio/` en la entrega;
   **archify como sub-carpeta `archify/`** dentro de cada presentación.

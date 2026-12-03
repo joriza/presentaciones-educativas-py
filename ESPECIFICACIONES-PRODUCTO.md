@@ -148,6 +148,12 @@ agrega aquí con fecha.
   `salidas/` respetan esta convención, incluidas las anteriores (renombradas
   retroactivamente por pedido del usuario).
 
+## Regla: sin «próximo tema» (2026-12-03)
+
+- NO incluir indicaciones de «Próximo tema: …» en ninguna salida (video,
+  narración, escena, archify): el próximo tema no es fijo y puede cambiar
+  dinámicamente. El cierre queda con el resumen del tema.
+
 ## Pronunciación (edge-tts)
 
 edge-tts no acepta SSML con fonemas: la vía determinista es un **glosario de
