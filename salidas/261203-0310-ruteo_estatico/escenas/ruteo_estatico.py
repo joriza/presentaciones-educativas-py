@@ -15,7 +15,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from manim import (
     BOLD,
     DOWN,
-    ITALIC,
     LEFT,
     ORIGIN,
     RIGHT,
@@ -271,8 +270,5 @@ class RuteoEstatico(Scene):
                   font_size=23, color=C_NEUTRO).shift(DOWN * 1.1)
         mark.t("S9")
         self.play(Write(s1), Write(s2), FadeIn(s3))
-        prox = Text("Próximo tema: protocolos de ruteo dinámico",
-                    slant=ITALIC, font_size=21, color=C_PRIMARIO).to_edge(DOWN, buff=0.4)
-        self.play(FadeIn(prox))
-        self.wait(30.2)
-        self.play(*[FadeOut(m) for m in VGroup(h, s1, s2, s3, prox)])
+        self.wait(26.5)
+        self.play(*[FadeOut(m) for m in VGroup(h, s1, s2, s3)])
