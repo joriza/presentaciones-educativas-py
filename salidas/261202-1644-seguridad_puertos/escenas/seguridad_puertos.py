@@ -91,6 +91,7 @@ class SeguridadPuertos(Scene):
         # ---------------- S1: apertura (sin audio) ----------------
         titulo = title_card(self, "Seguridad de Puertos",
                             sub="MAC Sticky · control de quién se conecta en capa 2")
+        self.wait(4.0)
         self.play(FadeOut(titulo))
 
         # ---------------- S2: el problema de capa 2 ----------------

@@ -59,6 +59,7 @@ class TokenBucketQos(Scene):
 
         # ---------------- S1: apertura (sin audio) ----------------
         titulo = title_card(self, "Token Bucket", sub="QoS · cómo controlar una ráfaga")
+        self.wait(4.0)
         self.play(FadeOut(titulo))
 
         # ---------------- S2: el problema de las ráfagas ----------------

@@ -84,6 +84,7 @@ class ConfigBasicaSwitch(Scene):
         # ---------------- S1: apertura (sin audio) ----------------
         titulo = title_card(self, "Configuración Básica de Switch",
                             sub="nombre, contraseñas y banners en Cisco IOS")
+        self.wait(4.0)
         self.play(FadeOut(titulo))
 
         # ---------------- S2: por qué configurar ----------------
